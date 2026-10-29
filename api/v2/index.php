@@ -1,6 +1,7 @@
 <?php
 // Router API v2 untuk aplikasi DIKA Kasir (Flutter)
 require_once __DIR__."/../../config/batas_sesi.php";
+require_once __DIR__."/../../config/hapus_akun.php";
 require_once __DIR__."/inc/lib.php";
 require_once __DIR__."/inc/auth.php";
 require_once __DIR__."/inc/master.php";
@@ -15,6 +16,7 @@ $rute = [
 	"POST auth/logout" => "auth_logout",
 	"GET me" => "auth_me",
 	"POST auth/password" => "auth_password",
+	"POST akun/hapus" => "auth_hapus_akun",
 	"GET shift" => "master_shift",
 	"GET meja" => "master_meja",
 	"GET kategori" => "master_kategori",

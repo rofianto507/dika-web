@@ -87,6 +87,7 @@ RewriteRule ^akun-delete-([0-9]+)$ delete_akun.php?nmr=$1
 
 RewriteRule ^mitra$ mitra.php [NC,L]
 RewriteRule ^mitra-all$ all_mitra.php [NC,L]
+RewriteRule ^permintaan-hapus$ permintaan_hapus.php [NC,L]
 RewriteRule ^mitra-add$ add_mitra.php [NC,L]
 RewriteRule ^mitra-edit-([0-9]+)$ edit_mitra.php?nmr=$1
 RewriteRule ^profil-usaha$ edit_mitra.php [NC,L]

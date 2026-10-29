@@ -30,6 +30,7 @@ $menu_riwayat_stok="";
 $menu_penyesuaian_stok="";
 $menu_penambahan_stok="";
 $menu_akun="";
+$menu_hapus_akun="";
 $menu_pendapatan="";
 $menu_pengeluaran="";
 $menu_grafik="";
@@ -79,6 +80,8 @@ if($menu=="menu_uom"){
 	$menu_penambahan_stok="active";
 }else if($menu=="menu_akun"){
 	$menu_akun="active";
+}else if($menu=="menu_hapus_akun"){
+	$menu_hapus_akun="active";
 }else if($menu=="menu_pendapatan"){
 	$menu_pendapatan="active";
 }else if($menu=="menu_pengeluaran"){
@@ -284,6 +287,11 @@ if($menu=="menu_uom"){
 												 <li class="<?php echo $menu_akun; ?>">
 													<a href="akun" class="waves-effect waves-dark">
 														<span class="pcoded-mtext">Akun</span>
+													</a>
+												</li>
+												 <li class="<?php echo $menu_hapus_akun; ?>">
+													<a href="permintaan-hapus" class="waves-effect waves-dark">
+														<span class="pcoded-mtext">Permintaan Hapus Akun</span>
 													</a>
 												</li>
 												<?php }?>

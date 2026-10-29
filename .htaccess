@@ -1,0 +1,8 @@
+# Halaman publik (tanpa login) untuk Google Play: kebijakan privasi, hapus akun, dukungan
+RewriteEngine On
+RewriteRule ^kebijakan-privasi/?$ publik/kebijakan_privasi.php [L]
+RewriteRule ^hapus-akun/?$ publik/hapus_akun.php [L]
+RewriteRule ^dukungan/?$ publik/dukungan.php [L]
+
+# Berkas internal tidak boleh dibuka lewat web
+RewriteRule ^publik/_ - [F,L]

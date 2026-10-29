@@ -53,4 +53,32 @@ function auth_password($pdo){
 	$pdo->prepare("UPDATE tb_api_token SET revoked=1 WHERE id_user=? AND id<>?")->execute([$k["id"], $k["id_token"]]);
 	kirim(null, "Password berhasil diganti");
 }
+
+// Hapus akun dari aplikasi (syarat Google Play). Wajib password. Akun kasir langsung dianonimkan;
+// akun pemilik usaha (akses 1) hanya dicatat sebagai permintaan yang diproses pengelola.
+function auth_hapus_akun($pdo){
+	$k = kasir_login($pdo);
+	$password = (string)ambil("password", "");
+	if($password === ""){
+		throw new ApiError("Password wajib diisi untuk konfirmasi", 422);
+	}
+	$stmt = $pdo->prepare("SELECT password, akses FROM tb_user WHERE id=?");
+	$stmt->execute([$k["id"]]);
+	$u = $stmt->fetch();
+	if(!$u || !verify_password($password, $u["password"])){
+		usleep(800000); // perlambat tebakan password
+		throw new ApiError("Password tidak cocok", 422);
+	}
+	if((int)$u["akses"] === 2){
+		hapus_akun_kasir($pdo, $k["id"]);
+		kirim(['dihapus' => true], "Akun berhasil dihapus");
+	}
+	// pemilik usaha: dicatat untuk diproses pengelola (menyangkut seluruh data usaha)
+	$stmt = $pdo->prepare("SELECT 1 FROM tb_permintaan_hapus_akun WHERE username=? AND status=0 LIMIT 1");
+	$stmt->execute([$k["username"]]);
+	if(!$stmt->fetchColumn()){
+		catat_permintaan_hapus($pdo, $k["username"], $k["nama"], $k["nama_mitra"], "", ambil("alasan", ""), "aplikasi", $_SERVER["REMOTE_ADDR"] ?? "");
+	}
+	kirim(['dihapus' => false], "Permintaan hapus akun pemilik usaha diterima. Pengelola akan memprosesnya dalam maksimal 30 hari.");
+}
 ?>
