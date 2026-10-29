@@ -33,11 +33,11 @@ function awal_halaman($judul, $deskripsi = ""){
 *{box-sizing:border-box}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--teks);background:var(--latar);line-height:1.65}
 header.atas{background:var(--gelap);color:#fff;padding:14px 16px}
-header.atas .isi{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px}
+header.atas .isi{max-width:820px;margin:0 auto;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header.atas img{width:36px;height:36px;border-radius:8px;background:#fff}
 header.atas b{font-size:20px;letter-spacing:.5px}
 header.atas nav{margin-left:auto;font-size:14px}
-header.atas nav a{color:#cfe6fb;text-decoration:none;margin-left:14px}
+header.atas nav a{color:#cfe6fb;text-decoration:none;margin-left:14px;white-space:nowrap;display:inline-block}
 main{max-width:820px;margin:20px auto;padding:0 16px 40px}
 article{background:#fff;border:1px solid var(--garis);border-radius:10px;padding:22px 22px 12px}
 h1{font-size:26px;margin:0 0 4px;color:var(--gelap)}
