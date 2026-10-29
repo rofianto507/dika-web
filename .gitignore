@@ -1,0 +1,23 @@
+# Foto unggahan (data pelanggan/mitra, besar) - folder tetap dibuat lewat .gitkeep
+/app/foto_kategori/*
+/app/foto_mitra/*
+/app/foto_outlet/*
+/app/foto_pelanggan/*
+/app/foto_produk/*
+/app/foto_user/*
+!/app/foto_*/.gitkeep
+
+# Halaman demo bawaan template (tidak dipakai aplikasi)
+/default/
+
+# Catatan internal (info server) dan pengaturan alat bantu
+/context.md
+/.claude/
+
+# Umum
+*.log
+*.bak
+*.zip
+*.sql.gz
+.DS_Store
+Thumbs.db

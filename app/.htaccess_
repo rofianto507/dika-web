@@ -1,0 +1,44 @@
+RewriteEngine On # Turn on the rewriting engine
+RewriteRule ^index$ index.php [NC,L]
+RewriteRule ^uom$ uom.php [NC,L]
+RewriteRule ^logout$ logout.php [NC,L]
+RewriteRule ^uom-delete-([0-9]+)$ delete_uom.php?nmr=$1
+RewriteRule ^uom-edit-([0-9]+)$ edit_uom.php?nmr=$1
+RewriteRule ^uom-add$ add_uom.php [NC,L]
+RewriteRule ^sesi$ sesi.php [NC,L]
+RewriteRule ^sesi-add$ add_sesi.php [NC,L]
+RewriteRule ^sesi-edit-([0-9]+)$ edit_sesi.php?nmr=$1
+RewriteRule ^sesi-delete-([0-9]+)$ delete_sesi.php?nmr=$1
+RewriteRule ^penjualan$ penjualan.php [NC,L]
+RewriteRule ^kategori-produk$ kategori-produk.php [NC,L]
+RewriteRule ^kategori-produk-add$ add_kategori_produk.php [NC,L]
+RewriteRule ^produk$ produk.php [NC,L]
+RewriteRule ^outlet$ outlet.php [NC,L]
+RewriteRule ^outlet-add$ add_outlet.php [NC,L]
+RewriteRule ^outlet-edit-([0-9]+)$ edit_outlet.php?nmr=$1
+RewriteRule ^outlet-delete-([0-9]+)$ delete_outlet.php?nmr=$1
+RewriteRule ^kasir$ kasir.php [NC,L]
+RewriteRule ^kasir-add$ add_kasir.php [NC,L]
+RewriteRule ^kasir-edit-([0-9]+)$ edit_kasir.php?nmr=$1
+RewriteRule ^kasir-delete-([0-9]+)$ delete_kasir.php?nmr=$1
+RewriteRule ^shift$ shift.php [NC,L]
+RewriteRule ^shift-add$ add_shift.php [NC,L]
+RewriteRule ^shift-edit-([0-9]+)$ edit_shift.php?nmr=$1
+RewriteRule ^shift-delete-([0-9]+)$ delete_shift.php?nmr=$1
+
+
+RewriteRule ^kategori-produk-delete-([0-9]+)$ delete_kategori_produk.php?nmr=$1
+RewriteRule ^kategori-produk-edit-([0-9]+)$ edit_kategori_produk.php?nmr=$1
+
+RewriteRule ^produk-add$ add_produk.php [NC,L]
+RewriteRule ^produk-all$ all_produk.php [NC,L]
+RewriteRule ^produk-edit-([0-9]+)$ edit_produk.php?nmr=$1
+RewriteRule ^produk-delete-([0-9]+)$ delete_produk.php?nmr=$1
+RewriteRule ^produk-show-([0-9]+)$ show_produk.php?nmr=$1
+RewriteRule ^pelanggan$ pelanggan.php [NC,L]
+RewriteRule ^pelanggan-add$ add_pelanggan.php [NC,L]
+RewriteRule ^pelanggan-edit-([0-9]+)$ edit_pelanggan.php?nmr=$1
+RewriteRule ^pelanggan-delete-([0-9]+)$ delete_pelanggan.php?nmr=$1
+RewriteRule ^penjualan-edit-([0-9]+)$ edit_penjualan.php?nmr=$1
+
+RewriteRule ^ganti-password$ ganti_password.php [NC,L]

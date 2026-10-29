@@ -1,0 +1,15 @@
+Foto data uji DIKA - sumber Wikimedia Commons
+file	judul	pembuat	lisensi	tautan
+uji_kopi_hitam.jpg	Espresso Americano.jpeg	User:Sameer.siddhanti	Public domain	https://commons.wikimedia.org/wiki/File:Espresso_Americano.jpeg
+uji_es_teh_manis.jpg	NCI iced tea.jpg	Renee Comet (photographer)	Public domain	https://commons.wikimedia.org/wiki/File:NCI_iced_tea.jpg
+uji_jus_jeruk.jpg	Orange juice 1 edit1.jpg	Agency of the United States Department of Agriculture Edited Version by: Arad	Public domain	https://commons.wikimedia.org/wiki/File:Orange_juice_1_edit1.jpg
+uji_nasi_goreng.jpg	Nasi Goreng Kampung.jpg	Supardisahabu	CC BY-SA 4.0	https://commons.wikimedia.org/wiki/File:Nasi_Goreng_Kampung.jpg
+uji_mie_ayam.jpg	Mie ayam (Dumai).jpg	Muhranoff	CC0	https://commons.wikimedia.org/wiki/File:Mie_ayam_(Dumai).jpg
+uji_roti_bakar.jpg	Roti Bakar Rasa Durian dan Coklat.jpg	Indonesiagood	CC BY 4.0	https://commons.wikimedia.org/wiki/File:Roti_Bakar_Rasa_Durian_dan_Coklat.jpg
+uji_keripik_singkong.jpg	Keripik singkong balado cassava chips.JPG	Sakurai Midori	CC BY-SA 3.0	https://commons.wikimedia.org/wiki/File:Keripik_singkong_balado_cassava_chips.JPG
+uji_menu_habis.jpg	Sorry Sold Out (2499694935).jpg	Mack Male from Edmonton, AB, Canada	CC BY-SA 2.0	https://commons.wikimedia.org/wiki/File:Sorry_Sold_Out_(2499694935).jpg
+uji_kat_minuman.jpg	Orange juice indonesia.jpg	Agus Damanik	CC BY-SA 4.0	https://commons.wikimedia.org/wiki/File:Orange_juice_indonesia.jpg
+uji_kat_makanan.jpg	Foods on table.jpg	Tisa0603	CC0	https://commons.wikimedia.org/wiki/File:Foods_on_table.jpg
+uji_kat_snack.jpg	Keripik sanjay.JPG	Midori	CC BY 3.0	https://commons.wikimedia.org/wiki/File:Keripik_sanjay.JPG
+uji_outlet.jpg	French Coffee Shop, Dieppe 2026-05-11.jpg	Andy Li	CC0	https://commons.wikimedia.org/wiki/File:French_Coffee_Shop,_Dieppe_2026-05-11.jpg
+uji_logo_mitra.jpg	Coffee shop 2 - Wellington, New Zealand.jpg	Daderot	CC0	https://commons.wikimedia.org/wiki/File:Coffee_shop_2_-_Wellington,_New_Zealand.jpg

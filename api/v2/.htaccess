@@ -1,0 +1,7 @@
+RewriteEngine On
+# Teruskan header Authorization ke PHP-FPM
+CGIPassAuth On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+# Semua request ke router
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^(.*)$ index.php?route=$1 [QSA,L]
