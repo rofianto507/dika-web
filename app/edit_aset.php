@@ -19,6 +19,7 @@ if(!$aset){
 }
 $daftar_outlet = aset_daftar_outlet($pdo);
 $daftar_uom = aset_daftar_uom($pdo);
+$daftar_lokasi = aset_daftar_lokasi($pdo);
 if($super){
 	$stmt = $pdo->prepare("SELECT id, nama FROM tb_aset_kategori WHERE id_mitra=? AND status=0 ORDER BY nama");
 	$stmt->execute([$aset["id_mitra"]]);
@@ -29,7 +30,7 @@ if($super){
 $v = [
 	"nama" => $aset["nama"], "kode" => $aset["kode"], "merek" => (string)$aset["merek"], "id_uom" => (int)$aset["id_uom"],
 	"nilai_satuan" => (string)(float)$aset["nilai_satuan"], "tanggal_beli" => (string)$aset["tanggal_beli"], "pemasok" => (string)$aset["pemasok"],
-	"catatan" => (string)$aset["catatan"], "foto" => (string)$aset["foto"], "id_outlet" => $aset["id_outlet"], "id_kategori" => (int)$aset["id_kategori"],
+	"catatan" => (string)$aset["catatan"], "foto" => (string)$aset["foto"], "id_outlet" => $aset["id_outlet"], "id_kategori" => (int)$aset["id_kategori"], "id_lokasi" => (int)$aset["id_lokasi"], "detail_lokasi" => (string)$aset["detail_lokasi"],
 ];
 $galat = null;
 
@@ -52,8 +53,8 @@ if($_SERVER["REQUEST_METHOD"] === "POST"){
 		if($galat === null){
 			try{
 				$kode = $data["kode"] !== "" ? $data["kode"] : $aset["kode"];
-				$pdo->prepare("UPDATE tb_aset SET id_outlet=?,id_kategori=?,kode=?,nama=?,merek=?,id_uom=?,nilai_satuan=?,tanggal_beli=?,pemasok=?,foto=?,catatan=? WHERE id=?")
-					->execute([$data["id_outlet"], $data["id_kategori"], $kode, $data["nama"], $data["merek"], $data["id_uom"], $data["nilai_satuan"], $data["tanggal_beli"], $data["pemasok"], $foto ?? $aset["foto"], $data["catatan"], $id]);
+				$pdo->prepare("UPDATE tb_aset SET id_outlet=?,id_kategori=?,id_lokasi=?,detail_lokasi=?,kode=?,nama=?,merek=?,id_uom=?,nilai_satuan=?,tanggal_beli=?,pemasok=?,foto=?,catatan=? WHERE id=?")
+					->execute([$data["id_outlet"], $data["id_kategori"], $data["id_lokasi"], $data["detail_lokasi"], $kode, $data["nama"], $data["merek"], $data["id_uom"], $data["nilai_satuan"], $data["tanggal_beli"], $data["pemasok"], $foto ?? $aset["foto"], $data["catatan"], $id]);
 				if($foto !== null){
 					aset_hapus_foto($aset["foto"]);
 				}

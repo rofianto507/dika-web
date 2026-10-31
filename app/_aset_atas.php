@@ -26,7 +26,7 @@ if(!defined("ASET_HALAMAN")){
 	<link rel="stylesheet" type="text/css" href="../files/bower_components/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css">
 	<link rel="stylesheet" type="text/css" href="../files/assets/pages/data-table/extensions/buttons/css/buttons.dataTables.min.css">
 	<?php } ?>
-	<style>.aset-foto{width:56px;height:56px;object-fit:cover;border-radius:6px}.aset-foto-besar{max-width:300px;max-height:300px;border-radius:8px}.bg-ringkas{background:#f4f8fa;border-radius:8px;padding:12px 16px}</style>
+	<style>.aset-foto{width:56px;height:56px;object-fit:cover;border-radius:6px}.aset-foto-besar{max-width:300px;max-height:300px;border-radius:8px}.bg-ringkas{background:#f4f8fa;border-radius:8px;padding:12px 16px}.tabel-aset>thead>tr>td,.tabel-aset>tbody>tr>td,.tabel-aset>tfoot>tr>th{padding-left:.55rem;padding-right:.55rem}.tabel-aset td{white-space:normal!important}.tabel-aset td.sk{white-space:nowrap!important}.aset-info td{white-space:normal;word-break:break-word;vertical-align:top}.aset-info td:first-child{width:38%;color:#6c757d}</style>
 </head>
 <body>
 	<div class="loader-bg"><div class="loader-bar"></div></div>

@@ -9,6 +9,7 @@ $remah = [["Aset","aset"],["Add Aset",null]];
 $adalah_edit = false;
 $daftar_outlet = aset_daftar_outlet($pdo);
 $daftar_uom = aset_daftar_uom($pdo);
+$daftar_lokasi = aset_daftar_lokasi($pdo);
 $uom_awal = 0;
 foreach($daftar_uom as $u){ if(strcasecmp($u["nama"], "Pcs") === 0){ $uom_awal = (int)$u["id"]; break; } }
 if($super){
@@ -17,7 +18,7 @@ if($super){
 	$daftar_kategori = aset_daftar_kategori($pdo, $id_mitra);
 }
 $v = ["nama" => "", "kode" => "", "merek" => "", "id_uom" => $uom_awal, "nilai_satuan" => "0", "tanggal_beli" => "", "pemasok" => "",
-	"catatan" => "", "foto" => "", "id_outlet" => count($daftar_outlet) === 1 ? $daftar_outlet[0]["id"] : 0, "id_kategori" => 0, "jumlah_awal" => "1"];
+	"catatan" => "", "foto" => "", "id_outlet" => count($daftar_outlet) === 1 ? $daftar_outlet[0]["id"] : 0, "id_kategori" => 0, "id_lokasi" => 0, "detail_lokasi" => "", "jumlah_awal" => "1"];
 $galat = null;
 
 if($_SERVER["REQUEST_METHOD"] === "POST"){
@@ -37,8 +38,8 @@ if($_SERVER["REQUEST_METHOD"] === "POST"){
 		if($galat === null){
 			try{
 				$kode = $data["kode"] !== "" ? $data["kode"] : "TMP".bin2hex(random_bytes(6));
-				$pdo->prepare("INSERT INTO tb_aset SET id_mitra=?,id_outlet=?,id_kategori=?,kode=?,nama=?,merek=?,id_uom=?,nilai_satuan=?,tanggal_beli=?,pemasok=?,foto=?,catatan=?,username=?")
-					->execute([$data["id_mitra"], $data["id_outlet"], $data["id_kategori"], $kode, $data["nama"], $data["merek"], $data["id_uom"], $data["nilai_satuan"], $data["tanggal_beli"], $data["pemasok"], $foto, $data["catatan"], $username]);
+				$pdo->prepare("INSERT INTO tb_aset SET id_mitra=?,id_outlet=?,id_kategori=?,id_lokasi=?,detail_lokasi=?,kode=?,nama=?,merek=?,id_uom=?,nilai_satuan=?,tanggal_beli=?,pemasok=?,foto=?,catatan=?,username=?")
+					->execute([$data["id_mitra"], $data["id_outlet"], $data["id_kategori"], $data["id_lokasi"], $data["detail_lokasi"], $kode, $data["nama"], $data["merek"], $data["id_uom"], $data["nilai_satuan"], $data["tanggal_beli"], $data["pemasok"], $foto, $data["catatan"], $username]);
 				$id_baru = (int)$pdo->lastInsertId();
 				if($data["kode"] === ""){
 					$pdo->prepare("UPDATE tb_aset SET kode=? WHERE id=?")->execute(["AST-".str_pad($id_baru, 5, "0", STR_PAD_LEFT), $id_baru]);

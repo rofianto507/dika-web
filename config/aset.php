@@ -147,6 +147,30 @@ function aset_hapus_foto($path){
 	}
 }
 
+// Lokasi harus aktif dan milik outlet yang dipilih. Kembalikan id atau null.
+function aset_lokasi_sah($pdo, $id_lokasi, $id_outlet){
+	if((int)$id_lokasi <= 0){
+		return null;
+	}
+	$stmt = $pdo->prepare("SELECT id FROM tb_aset_lokasi WHERE id=? AND id_outlet=? AND status=0");
+	$stmt->execute([(int)$id_lokasi, (int)$id_outlet]);
+	$id = $stmt->fetchColumn();
+	return $id === false ? null : (int)$id;
+}
+
+// Semua lokasi aktif yang boleh dilihat user (untuk dropdown yang disaring per outlet di formulir)
+function aset_daftar_lokasi($pdo){
+	$sql = "SELECT id, id_outlet, nama FROM tb_aset_lokasi WHERE status=0";
+	$param = [];
+	if((string)$_SESSION["akses"] !== "0"){
+		$sql .= " AND id_mitra=?";
+		$param[] = (int)$_SESSION["id_mitra"];
+	}
+	$stmt = $pdo->prepare($sql." ORDER BY nama");
+	$stmt->execute($param);
+	return $stmt->fetchAll();
+}
+
 // Satuan harus ada di master UOM: UOM umum (id_mitra=0) atau milik mitra aset. Kembalikan id atau null.
 function aset_uom_sah($pdo, $id_uom, $id_mitra){
 	if((int)$id_uom <= 0){
@@ -205,12 +229,20 @@ function aset_baca_input($pdo, $in){
 	if((int)($in["id_kategori"] ?? 0) > 0 && $id_kategori === null){
 		return [null, "Kategori tidak valid untuk outlet ini"];
 	}
+	$id_lokasi = aset_lokasi_sah($pdo, $in["id_lokasi"] ?? 0, $id_outlet);
+	if((int)($in["id_lokasi"] ?? 0) > 0 && $id_lokasi === null){
+		return [null, "Lokasi tidak valid untuk outlet ini"];
+	}
+	$detail_lokasi = trim((string)($in["detail_lokasi"] ?? ""));
+	if(mb_strlen($detail_lokasi) > 150){
+		return [null, "Detail lokasi maksimal 150 karakter"];
+	}
 	$id_uom = aset_uom_sah($pdo, $in["id_uom"] ?? 0, $id_mitra_outlet);
 	if($id_uom === null){
 		return [null, "Satuan wajib dipilih dari master UOM"];
 	}
 	return [[
-		"nama" => $nama, "kode" => $kode, "merek" => $merek === "" ? null : $merek, "id_uom" => $id_uom,
+		"nama" => $nama, "kode" => $kode, "merek" => $merek === "" ? null : $merek, "id_uom" => $id_uom, "id_lokasi" => $id_lokasi, "detail_lokasi" => $detail_lokasi === "" ? null : $detail_lokasi,
 		"pemasok" => $pemasok === "" ? null : $pemasok, "catatan" => $catatan === "" ? null : $catatan,
 		"tanggal_beli" => $tanggal === "" ? null : $tanggal, "nilai_satuan" => (float)$nilai,
 		"id_outlet" => $id_outlet, "id_mitra" => $id_mitra_outlet, "id_kategori" => $id_kategori,

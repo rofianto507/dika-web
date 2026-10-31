@@ -1,5 +1,8 @@
 <?php
 include_once("../config/auth.php");
+if(!isset($menu)){
+	$menu = "";
+}
 // mitra yang dinonaktifkan: sesi login web yang masih berjalan ikut diakhiri (super admin dikecualikan)
 if(isset($_SESSION["akses"]) && (string)$_SESSION["akses"] !== "0"){
 	$cm = $pdo->prepare("SELECT status FROM tb_mitra WHERE id=?");
@@ -24,6 +27,7 @@ $menu_outlet="";
 $menu_meja="";
 $menu_aset="";
 $menu_aset_kategori="";
+$menu_aset_lokasi="";
 $menu_rekening="";
 $menu_report_revenue="";
 $menu_report_sales="";
@@ -70,6 +74,8 @@ if($menu=="menu_uom"){
 	$menu_aset="active";
 }else if($menu=="menu_aset_kategori"){
 	$menu_aset_kategori="active";
+}else if($menu=="menu_aset_lokasi"){
+	$menu_aset_lokasi="active";
 }else if($menu=="menu_rekening"){
 	$menu_rekening="active";
 }else if($menu=="menu_report_revenue"){
@@ -103,7 +109,7 @@ $grup_menu = [
 	["menu_grafik", "menu_labarugi", "menu_report_bill", "menu_report_revenue", "menu_report_sales"],
 	["menu_penambahan_stok", "menu_penyesuaian_stok", "menu_riwayat_stok"],
 	["menu_pendapatan", "menu_pengeluaran"],
-	["menu_aset", "menu_aset_kategori"],
+	["menu_aset", "menu_aset_kategori", "menu_aset_lokasi"],
 	["menu_akun", "menu_hapus_akun", "menu_kasir", "menu_kategori", "menu_meja", "menu_mitra", "menu_outlet", "menu_pelanggan", "menu_produk", "menu_rekening", "menu_shift", "menu_uom"]
 ];
 $buka_grup = [];
@@ -251,6 +257,11 @@ foreach($grup_menu as $i => $daftar_menu){
 												<li class="<?php echo $menu_aset_kategori; ?>">
 													<a href="aset-kategori" class="waves-effect waves-dark">
 														<span class="pcoded-mtext">Kategori Aset</span>
+													</a>
+												</li>
+												<li class="<?php echo $menu_aset_lokasi; ?>">
+													<a href="aset-lokasi" class="waves-effect waves-dark">
+														<span class="pcoded-mtext">Lokasi Aset</span>
 													</a>
 												</li>
 											</ul>

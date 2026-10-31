@@ -1,6 +1,6 @@
 <?php
 // Formulir bersama tambah/ubah aset (tata letak horizontal seperti form Produk).
-// Dari halaman: $v (nilai isian), $adalah_edit (bool), $daftar_outlet, $daftar_kategori, $daftar_uom.
+// Dari halaman: $v (nilai isian), $adalah_edit (bool), $daftar_outlet, $daftar_kategori, $daftar_uom, $daftar_lokasi.
 if(!defined("ASET_HALAMAN")){
 	http_response_code(404);
 	exit;
@@ -27,6 +27,12 @@ if(!function_exists("aset_baris")){
 		$opsi .= '<option value="'.(int)$k["id"].'"'.((int)$v["id_kategori"] === (int)$k["id"] ? " selected" : "").'>'.e($k["nama"]).'</option>';
 	}
 	aset_baris("Kategori", '<select name="id_kategori" class="form-control">'.$opsi.'</select>', 'Belum ada kategori yang sesuai? <a href="aset-kategori-add">Tambah kategori</a>');
+	$opsi_lokasi = '<option value="0">- tanpa lokasi -</option>';
+	foreach($daftar_lokasi as $lk){
+		$opsi_lokasi .= '<option value="'.(int)$lk["id"].'" data-outlet="'.(int)$lk["id_outlet"].'"'.((int)$v["id_lokasi"] === (int)$lk["id"] ? " selected" : "").'>'.e($lk["nama"]).'</option>';
+	}
+	aset_baris("Lokasi", '<select name="id_lokasi" class="form-control">'.$opsi_lokasi.'</select>', 'Lokasi mengikuti outlet yang dipilih. Belum ada? <a href="aset-lokasi-add">Tambah lokasi</a>');
+	aset_baris("Detail Lokasi", '<input type="text" class="form-control" name="detail_lokasi" maxlength="150" value="'.e($v["detail_lokasi"]).'" placeholder="Opsional, contoh: rak kedua dari kiri">');
 	aset_baris("Merek / Tipe", '<input type="text" class="form-control" name="merek" maxlength="100" value="'.e($v["merek"]).'">');
 	$opsi = '<option value="">- pilih satuan -</option>';
 	foreach($daftar_uom as $u){
@@ -46,3 +52,21 @@ if(!function_exists("aset_baris")){
 	<input type="submit" name="simpan" value="Simpan" class="btn btn-primary pull-right btn-mini" />
 	<a href="aset" class="btn btn-danger pull-right btn-mini">Batal</a>
 </form>
+<script>
+(function(){
+	var outlet = document.querySelector('select[name="id_outlet"]');
+	var lokasi = document.querySelector('select[name="id_lokasi"]');
+	if(!outlet || !lokasi){ return; }
+	function saring(){
+		var o = outlet.value, ada = false;
+		for(var i = 0; i < lokasi.options.length; i++){
+			var op = lokasi.options[i], cocok = op.value === "0" || op.getAttribute("data-outlet") === o;
+			op.hidden = !cocok; op.disabled = !cocok;
+			if(cocok && op.selected){ ada = true; }
+		}
+		if(!ada){ lokasi.value = "0"; }
+	}
+	outlet.addEventListener("change", saring);
+	saring();
+})();
+</script>
