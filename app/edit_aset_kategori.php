@@ -1,8 +1,10 @@
 <?php
 include_once("_aset_awal.php");
 $menu = "menu_aset_kategori";
-$judul = "Ubah Kategori Aset";
-$sub = "";
+$judul = "Kategori Aset";
+$sub = "Masukan kategori aset untuk pengelompokan aset";
+$ikon = "fa fa-pencil-square-o";
+$remah = [["Kategori","aset-kategori"],["Edit Kategori",null]];
 $tombol = "";
 $id = (int)($_GET["nmr"] ?? 0);
 if(!boleh_ubah($pdo, "tb_aset_kategori", $id)){
@@ -37,13 +39,18 @@ if($_SERVER["REQUEST_METHOD"] === "POST"){
 }
 include("_aset_atas.php");
 ?>
-<div class="row"><div class="col-lg-6"><div class="card"><div class="card-block">
-	<?php if($galat !== null){ echo "<div class='alert alert-danger'>".e($galat)."</div>"; } ?>
-	<form action="" method="post">
-		<?php echo csrf_field(); ?>
-		<div class="form-group"><label>Nama kategori</label><input type="text" name="nama" class="form-control" maxlength="64" required value="<?php echo e($nama_kat); ?>"></div>
-		<input type="submit" value="Simpan" class="btn btn-primary pull-right btn-mini" />
-		<a href="aset-kategori" class="btn btn-danger pull-right btn-mini">Batal</a>
-	</form>
-</div></div></div></div>
+<div class="row"><div class="col-sm-12"><div class="card">
+	<div class="card-block">
+		<?php if($galat !== null){ echo "<div class='alert alert-danger'>".e($galat)."</div>"; } ?>
+		<form action="" method="post" class="form-horizontal">
+			<?php echo csrf_field(); ?>
+			<div class="row mb-3">
+				<label class="form-label col-sm-2 col-form-label">Nama</label>
+				<div class="col-sm-10"><input type="text" class="form-control" name="nama" maxlength="64" required value="<?php echo e($nama_kat); ?>"></div>
+			</div>
+			<input type="submit" value="Simpan" class="btn btn-primary pull-right btn-mini" />
+			<a href="aset-kategori" class="btn btn-danger pull-right btn-mini">Batal</a>
+		</form>
+	</div>
+</div></div></div>
 <?php include("_aset_bawah.php"); ?>

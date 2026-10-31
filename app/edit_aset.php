@@ -1,9 +1,11 @@
 <?php
 include_once("_aset_awal.php");
 $menu = "menu_aset";
-$judul = "Ubah Aset";
-$sub = "Jumlah diubah lewat mutasi di halaman detail";
+$judul = "Aset";
+$sub = "Masukan data aset (jumlah diubah lewat mutasi di halaman detail)";
 $tombol = "";
+$ikon = "fa fa-pencil-square-o";
+$remah = [["Aset","aset"],["Edit Aset",null]];
 $adalah_edit = true;
 $id = (int)($_GET["nmr"] ?? 0);
 if(!boleh_ubah($pdo, "tb_aset", $id)){
@@ -16,6 +18,7 @@ if(!$aset){
 	aset_404();
 }
 $daftar_outlet = aset_daftar_outlet($pdo);
+$daftar_uom = aset_daftar_uom($pdo);
 if($super){
 	$stmt = $pdo->prepare("SELECT id, nama FROM tb_aset_kategori WHERE id_mitra=? AND status=0 ORDER BY nama");
 	$stmt->execute([$aset["id_mitra"]]);
@@ -24,7 +27,7 @@ if($super){
 	$daftar_kategori = aset_daftar_kategori($pdo, $id_mitra);
 }
 $v = [
-	"nama" => $aset["nama"], "kode" => $aset["kode"], "merek" => (string)$aset["merek"], "satuan" => $aset["satuan"],
+	"nama" => $aset["nama"], "kode" => $aset["kode"], "merek" => (string)$aset["merek"], "id_uom" => (int)$aset["id_uom"],
 	"nilai_satuan" => (string)(float)$aset["nilai_satuan"], "tanggal_beli" => (string)$aset["tanggal_beli"], "pemasok" => (string)$aset["pemasok"],
 	"catatan" => (string)$aset["catatan"], "foto" => (string)$aset["foto"], "id_outlet" => $aset["id_outlet"], "id_kategori" => (int)$aset["id_kategori"],
 ];
@@ -49,8 +52,8 @@ if($_SERVER["REQUEST_METHOD"] === "POST"){
 		if($galat === null){
 			try{
 				$kode = $data["kode"] !== "" ? $data["kode"] : $aset["kode"];
-				$pdo->prepare("UPDATE tb_aset SET id_outlet=?,id_kategori=?,kode=?,nama=?,merek=?,satuan=?,nilai_satuan=?,tanggal_beli=?,pemasok=?,foto=?,catatan=? WHERE id=?")
-					->execute([$data["id_outlet"], $data["id_kategori"], $kode, $data["nama"], $data["merek"], $data["satuan"], $data["nilai_satuan"], $data["tanggal_beli"], $data["pemasok"], $foto ?? $aset["foto"], $data["catatan"], $id]);
+				$pdo->prepare("UPDATE tb_aset SET id_outlet=?,id_kategori=?,kode=?,nama=?,merek=?,id_uom=?,nilai_satuan=?,tanggal_beli=?,pemasok=?,foto=?,catatan=? WHERE id=?")
+					->execute([$data["id_outlet"], $data["id_kategori"], $kode, $data["nama"], $data["merek"], $data["id_uom"], $data["nilai_satuan"], $data["tanggal_beli"], $data["pemasok"], $foto ?? $aset["foto"], $data["catatan"], $id]);
 				if($foto !== null){
 					aset_hapus_foto($aset["foto"]);
 				}

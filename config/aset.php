@@ -147,13 +147,33 @@ function aset_hapus_foto($path){
 	}
 }
 
+// Satuan harus ada di master UOM: UOM umum (id_mitra=0) atau milik mitra aset. Kembalikan id atau null.
+function aset_uom_sah($pdo, $id_uom, $id_mitra){
+	if((int)$id_uom <= 0){
+		return null;
+	}
+	$stmt = $pdo->prepare("SELECT id FROM tb_uom WHERE id=? AND status=0 AND id_mitra IN (0,?)");
+	$stmt->execute([(int)$id_uom, (int)$id_mitra]);
+	$id = $stmt->fetchColumn();
+	return $id === false ? null : (int)$id;
+}
+
+// Daftar UOM yang boleh dipilih di formulir (mitra: umum + miliknya; super admin: semua yang aktif)
+function aset_daftar_uom($pdo){
+	if((string)$_SESSION["akses"] === "0"){
+		return $pdo->query("SELECT id, nama FROM tb_uom WHERE status=0 ORDER BY nama")->fetchAll();
+	}
+	$stmt = $pdo->prepare("SELECT id, nama FROM tb_uom WHERE status=0 AND id_mitra IN (0,?) ORDER BY nama");
+	$stmt->execute([(int)$_SESSION["id_mitra"]]);
+	return $stmt->fetchAll();
+}
+
 // Baca dan validasi isian formulir tambah/ubah aset dari $_POST.
 // Kembalikan [data|null, galat|null]. id_mitra diambil dari outlet yang dipilih (bukan dari input).
 function aset_baca_input($pdo, $in){
 	$nama = trim((string)($in["nama"] ?? ""));
 	$kode = trim((string)($in["kode"] ?? ""));
 	$merek = trim((string)($in["merek"] ?? ""));
-	$satuan = trim((string)($in["satuan"] ?? ""));
 	$pemasok = trim((string)($in["pemasok"] ?? ""));
 	$catatan = trim((string)($in["catatan"] ?? ""));
 	$tanggal = trim((string)($in["tanggal_beli"] ?? ""));
@@ -166,12 +186,6 @@ function aset_baca_input($pdo, $in){
 	}
 	if(mb_strlen($merek) > 100 || mb_strlen($pemasok) > 100 || mb_strlen($catatan) > 500){
 		return [null, "Isian merek/pemasok maksimal 100 karakter dan catatan maksimal 500 karakter"];
-	}
-	if($satuan === ""){
-		$satuan = "pcs";
-	}
-	if(mb_strlen($satuan) > 32){
-		return [null, "Satuan maksimal 32 karakter"];
 	}
 	if($nilai === "" || !is_numeric($nilai) || (float)$nilai < 0 || (float)$nilai > 100000000000){
 		return [null, "Nilai per satuan tidak valid"];
@@ -191,8 +205,12 @@ function aset_baca_input($pdo, $in){
 	if((int)($in["id_kategori"] ?? 0) > 0 && $id_kategori === null){
 		return [null, "Kategori tidak valid untuk outlet ini"];
 	}
+	$id_uom = aset_uom_sah($pdo, $in["id_uom"] ?? 0, $id_mitra_outlet);
+	if($id_uom === null){
+		return [null, "Satuan wajib dipilih dari master UOM"];
+	}
 	return [[
-		"nama" => $nama, "kode" => $kode, "merek" => $merek === "" ? null : $merek, "satuan" => $satuan,
+		"nama" => $nama, "kode" => $kode, "merek" => $merek === "" ? null : $merek, "id_uom" => $id_uom,
 		"pemasok" => $pemasok === "" ? null : $pemasok, "catatan" => $catatan === "" ? null : $catatan,
 		"tanggal_beli" => $tanggal === "" ? null : $tanggal, "nilai_satuan" => (float)$nilai,
 		"id_outlet" => $id_outlet, "id_mitra" => $id_mitra_outlet, "id_kategori" => $id_kategori,

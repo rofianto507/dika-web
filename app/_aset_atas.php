@@ -26,7 +26,7 @@ if(!defined("ASET_HALAMAN")){
 	<link rel="stylesheet" type="text/css" href="../files/bower_components/datatables.net-responsive-bs4/css/responsive.bootstrap4.min.css">
 	<link rel="stylesheet" type="text/css" href="../files/assets/pages/data-table/extensions/buttons/css/buttons.dataTables.min.css">
 	<?php } ?>
-	<style>.aset-foto{width:56px;height:56px;object-fit:cover;border-radius:6px}.aset-foto-besar{max-width:100%;max-height:260px;border-radius:8px}.bg-ringkas{background:#f4f8fa;border-radius:8px;padding:12px 16px}</style>
+	<style>.aset-foto{width:56px;height:56px;object-fit:cover;border-radius:6px}.aset-foto-besar{max-width:300px;max-height:300px;border-radius:8px}.bg-ringkas{background:#f4f8fa;border-radius:8px;padding:12px 16px}</style>
 </head>
 <body>
 	<div class="loader-bg"><div class="loader-bar"></div></div>
@@ -42,7 +42,7 @@ if(!defined("ASET_HALAMAN")){
 							<div class="row align-items-end">
 								<div class="col-lg-8">
 									<div class="page-header-title">
-										<i class="fa fa-cubes bg-c-blue"></i>
+										<i class="<?php echo e(isset($ikon) ? $ikon : "fa fa-cubes"); ?> bg-c-blue"></i>
 										<div class="d-inline">
 											<h5><?php echo e($judul); ?></h5>
 											<span><?php echo e($sub); ?></span>
@@ -51,8 +51,12 @@ if(!defined("ASET_HALAMAN")){
 								</div>
 								<div class="col-lg-4">
 									<div class="page-header-breadcrumb">
-										<ul class="breadcrumb breadcrumb-title breadcrumb-padding">
+										<ul class=" breadcrumb breadcrumb-title breadcrumb-padding">
+											<?php if(!empty($remah)){ foreach($remah as $i => $r){ ?>
+											<li class="breadcrumb-item"><a href="<?php echo e($r[1] ?: "#!"); ?>"><?php echo $i === 0 ? '<i class="feather icon-home"></i> ' : ""; echo e($r[0]); ?></a></li>
+											<?php } }else{ ?>
 											<li class="breadcrumb-item"><?php echo isset($tombol) ? $tombol : ""; ?></li>
+											<?php } ?>
 										</ul>
 									</div>
 								</div>

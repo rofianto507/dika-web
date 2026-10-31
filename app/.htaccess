@@ -36,6 +36,7 @@ RewriteRule ^aset-detail-([0-9]+)$ detail_aset.php?nmr=$1 [L]
 RewriteRule ^aset-delete-([0-9]+)$ delete_aset.php?nmr=$1 [L]
 RewriteRule ^aset-mutasi$ aset_mutasi.php [NC,L]
 RewriteRule ^aset-kategori$ aset_kategori.php [NC,L]
+RewriteRule ^aset-kategori-add$ add_aset_kategori.php [NC,L]
 RewriteRule ^aset-kategori-edit-([0-9]+)$ edit_aset_kategori.php?nmr=$1 [L]
 RewriteRule ^aset-kategori-delete-([0-9]+)$ delete_aset_kategori.php?nmr=$1 [L]
 

@@ -32,7 +32,7 @@ if(!defined("ASET_HALAMAN")){
 	<script src="../files/bower_components/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js"></script>
 	<script>
 	$(function(){
-		$('.tabel-aset').DataTable({"pageLength": 25, "order": [[1, "asc"]], "columnDefs": [{"orderable": false, "targets": 0}]});
+		$('.tabel-aset').DataTable({"pageLength": 25, "order": [[2, "asc"]], "columnDefs": [{"orderable": false, "targets": 0}]});
 	});
 	</script>
 	<?php } ?>

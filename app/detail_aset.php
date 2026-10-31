@@ -5,9 +5,10 @@ $id = (int)($_GET["nmr"] ?? 0);
 if(!boleh_ubah($pdo, "tb_aset", $id)){
 	aset_404();
 }
-$stmt = $pdo->prepare("SELECT tb_aset.*, tb_outlet.nama AS nama_outlet, tb_aset_kategori.nama AS nama_kategori
+$stmt = $pdo->prepare("SELECT tb_aset.*, tb_outlet.nama AS nama_outlet, tb_aset_kategori.nama AS nama_kategori, tb_uom.nama AS satuan
 	FROM tb_aset INNER JOIN tb_outlet ON tb_outlet.id=tb_aset.id_outlet
 	LEFT JOIN tb_aset_kategori ON tb_aset_kategori.id=tb_aset.id_kategori
+	LEFT JOIN tb_uom ON tb_uom.id=tb_aset.id_uom
 	WHERE tb_aset.id=? AND tb_aset.status=0");
 $stmt->execute([$id]);
 $a = $stmt->fetch();
@@ -21,7 +22,7 @@ $mutasi = $stmt->fetchAll();
 
 $judul = $a["nama"];
 $sub = "Kode ".$a["kode"]." • ".$a["nama_outlet"];
-$tombol = "<a href='aset-edit-".$id."' class='btn waves-effect waves-light btn-info btn-mini'><i class='fa fa-pencil'></i> Ubah</a> <a href='aset' class='btn btn-default btn-mini'>Kembali</a>";
+$tombol = "<a href='aset-edit-".$id."' class='btn waves-effect waves-light btn-info btn-mini'><i class='fa fa-pencil'></i> Ubah</a> <a href='aset' class='btn btn-default btn-mini'>Kembali</a><p>";
 include("_aset_atas.php");
 ?>
 <div class="row">
@@ -31,7 +32,7 @@ include("_aset_atas.php");
 			<table class="table table-sm">
 				<tr><td>Kategori</td><td><?php echo e($a["nama_kategori"] ?? "-"); ?></td></tr>
 				<tr><td>Merek / tipe</td><td><?php echo e($a["merek"] ?: "-"); ?></td></tr>
-				<tr><td>Satuan</td><td><?php echo e($a["satuan"]); ?></td></tr>
+				<tr><td>Satuan</td><td><?php echo e($a["satuan"] ?? "-"); ?></td></tr>
 				<tr><td>Nilai per satuan</td><td><?php echo aset_rupiah($a["nilai_satuan"]); ?></td></tr>
 				<tr><td>Tanggal beli</td><td><?php echo $a["tanggal_beli"] ? e(date("d/m/Y", strtotime($a["tanggal_beli"]))) : "-"; ?></td></tr>
 				<tr><td>Pemasok</td><td><?php echo e($a["pemasok"] ?: "-"); ?></td></tr>

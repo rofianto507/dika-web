@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS `tb_aset` (
   `kode` varchar(32) NOT NULL,
   `nama` varchar(100) NOT NULL,
   `merek` varchar(100) DEFAULT NULL,
-  `satuan` varchar(32) NOT NULL DEFAULT 'pcs',
+  `id_uom` int(11) DEFAULT NULL COMMENT 'satuan dari master tb_uom',
   `nilai_satuan` double NOT NULL DEFAULT 0 COMMENT 'harga perolehan per satuan',
   `tanggal_beli` date DEFAULT NULL,
   `pemasok` varchar(100) DEFAULT NULL,

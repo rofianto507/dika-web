@@ -1,60 +1,48 @@
 <?php
-// Formulir bersama tambah/ubah aset. Dari halaman: $v (nilai isian), $adalah_edit (bool), $daftar_outlet, $daftar_kategori.
+// Formulir bersama tambah/ubah aset (tata letak horizontal seperti form Produk).
+// Dari halaman: $v (nilai isian), $adalah_edit (bool), $daftar_outlet, $daftar_kategori, $daftar_uom.
 if(!defined("ASET_HALAMAN")){
 	http_response_code(404);
 	exit;
 }
+if(!function_exists("aset_baris")){
+	function aset_baris($label, $isi, $catatan = ""){
+		echo '<div class="row mb-3"><label class="form-label col-sm-2 col-form-label">'.$label.'</label><div class="col-sm-10">'.$isi
+			.($catatan !== "" ? '<small class="text-muted">'.$catatan.'</small>' : '').'</div></div>';
+	}
+}
 ?>
-<form action="" method="post" enctype="multipart/form-data" class="form-horizontal">
+<form action="" method="post" class="form-horizontal" enctype="multipart/form-data">
 	<?php echo csrf_field(); ?>
-	<div class="row">
-		<div class="col-md-6">
-			<div class="form-group"><label>Nama aset *</label>
-				<input type="text" class="form-control" name="nama" maxlength="100" required value="<?php echo e($v["nama"]); ?>" placeholder="Contoh: Piring makan"></div>
-			<div class="form-group"><label>Kode (kosongkan untuk dibuat otomatis)</label>
-				<input type="text" class="form-control" name="kode" maxlength="32" value="<?php echo e($v["kode"]); ?>" placeholder="Contoh: PRG-01"></div>
-			<div class="form-group"><label>Outlet *</label>
-				<select name="id_outlet" class="form-control" required>
-					<option value="">- pilih outlet -</option>
-					<?php foreach($daftar_outlet as $o){ ?>
-						<option value="<?php echo (int)$o["id"]; ?>" <?php echo (int)$v["id_outlet"] === (int)$o["id"] ? "selected" : ""; ?>><?php echo e($o["nama"]); ?></option>
-					<?php } ?>
-				</select></div>
-			<div class="form-group"><label>Kategori <small class="text-muted">(<a href="aset-kategori">kelola kategori</a>)</small></label>
-				<select name="id_kategori" class="form-control">
-					<option value="0">- tanpa kategori -</option>
-					<?php foreach($daftar_kategori as $k){ ?>
-						<option value="<?php echo (int)$k["id"]; ?>" <?php echo (int)$v["id_kategori"] === (int)$k["id"] ? "selected" : ""; ?>><?php echo e($k["nama"]); ?></option>
-					<?php } ?>
-				</select></div>
-			<div class="form-group"><label>Merek / tipe</label>
-				<input type="text" class="form-control" name="merek" maxlength="100" value="<?php echo e($v["merek"]); ?>"></div>
-		</div>
-		<div class="col-md-6">
-			<div class="row">
-				<div class="col-6"><div class="form-group"><label>Satuan</label>
-					<input type="text" class="form-control" name="satuan" maxlength="32" value="<?php echo e($v["satuan"]); ?>" placeholder="pcs, unit, set"></div></div>
-				<div class="col-6"><div class="form-group"><label>Nilai per satuan (Rp)</label>
-					<input type="text" inputmode="numeric" class="form-control" name="nilai_satuan" value="<?php echo e($v["nilai_satuan"]); ?>"></div></div>
-			</div>
-			<div class="row">
-				<div class="col-6"><div class="form-group"><label>Tanggal beli</label>
-					<input type="date" class="form-control" name="tanggal_beli" value="<?php echo e($v["tanggal_beli"]); ?>"></div></div>
-				<div class="col-6"><div class="form-group"><label>Pemasok / toko</label>
-					<input type="text" class="form-control" name="pemasok" maxlength="100" value="<?php echo e($v["pemasok"]); ?>"></div></div>
-			</div>
-			<?php if(!$adalah_edit){ ?>
-			<div class="form-group"><label>Jumlah awal *</label>
-				<input type="number" class="form-control" name="jumlah_awal" min="0" max="1000000" step="1" required value="<?php echo e($v["jumlah_awal"]); ?>">
-				<small class="text-muted">Dicatat sebagai mutasi "Masuk". Perubahan jumlah berikutnya lewat halaman detail.</small></div>
-			<?php } ?>
-			<div class="form-group"><label>Foto <?php echo $adalah_edit && $v["foto"] ? "(pilih berkas baru untuk mengganti)" : ""; ?></label>
-				<input type="file" class="form-control" name="foto" accept="image/*">
-				<?php if($adalah_edit && $v["foto"]){ ?><img src="<?php echo e($v["foto"]); ?>" class="aset-foto m-t-10" alt=""><?php } ?></div>
-			<div class="form-group"><label>Catatan</label>
-				<textarea class="form-control" name="catatan" rows="3" maxlength="500"><?php echo e($v["catatan"]); ?></textarea></div>
-		</div>
-	</div>
+	<?php
+	aset_baris("Kode", '<input type="text" class="form-control" name="kode" maxlength="32" value="'.e($v["kode"]).'" placeholder="Kosongkan untuk dibuat otomatis, contoh: PRG-01">');
+	aset_baris("Nama", '<input type="text" class="form-control" name="nama" maxlength="100" required value="'.e($v["nama"]).'" placeholder="Contoh: Piring makan">');
+	$opsi = '<option value="">- pilih outlet -</option>';
+	foreach($daftar_outlet as $o){
+		$opsi .= '<option value="'.(int)$o["id"].'"'.((int)$v["id_outlet"] === (int)$o["id"] ? " selected" : "").'>'.e($o["nama"]).'</option>';
+	}
+	aset_baris("Outlet", '<select name="id_outlet" class="form-control" required>'.$opsi.'</select>');
+	$opsi = '<option value="0">- tanpa kategori -</option>';
+	foreach($daftar_kategori as $k){
+		$opsi .= '<option value="'.(int)$k["id"].'"'.((int)$v["id_kategori"] === (int)$k["id"] ? " selected" : "").'>'.e($k["nama"]).'</option>';
+	}
+	aset_baris("Kategori", '<select name="id_kategori" class="form-control">'.$opsi.'</select>', 'Belum ada kategori yang sesuai? <a href="aset-kategori-add">Tambah kategori</a>');
+	aset_baris("Merek / Tipe", '<input type="text" class="form-control" name="merek" maxlength="100" value="'.e($v["merek"]).'">');
+	$opsi = '<option value="">- pilih satuan -</option>';
+	foreach($daftar_uom as $u){
+		$opsi .= '<option value="'.(int)$u["id"].'"'.((int)$v["id_uom"] === (int)$u["id"] ? " selected" : "").'>'.e($u["nama"]).'</option>';
+	}
+	aset_baris("Satuan", '<select name="id_uom" class="form-control" required>'.$opsi.'</select>', 'Diambil dari master UOM. Satuan belum ada? <a href="uom-add">Tambah satuan</a>');
+	aset_baris("Nilai per Satuan", '<input type="text" inputmode="numeric" class="form-control" name="nilai_satuan" value="'.e($v["nilai_satuan"]).'" placeholder="Harga beli per satuan (Rp)">');
+	aset_baris("Tanggal Beli", '<input type="date" class="form-control" name="tanggal_beli" value="'.e($v["tanggal_beli"]).'">');
+	aset_baris("Pemasok / Toko", '<input type="text" class="form-control" name="pemasok" maxlength="100" value="'.e($v["pemasok"]).'">');
+	if(!$adalah_edit){
+		aset_baris("Jumlah Awal", '<input type="number" class="form-control" name="jumlah_awal" min="0" max="1000000" step="1" required value="'.e($v["jumlah_awal"]).'">', 'Dicatat sebagai mutasi "Masuk". Perubahan jumlah berikutnya lewat halaman detail aset.');
+	}
+	$pratinjau = ($adalah_edit && $v["foto"]) ? '<img id="output" src="'.e($v["foto"]).'" style="width:300px;padding-top:5px;" alt="">' : '<img id="output" style="width:300px;padding-top:5px;" alt="">';
+	aset_baris("Foto", '<input type="file" class="form-control" name="foto" accept="image/*" onchange="var o=document.getElementById(\'output\');o.src=window.URL.createObjectURL(event.target.files[0]);">'.$pratinjau, $adalah_edit && $v["foto"] ? "Pilih berkas baru untuk mengganti foto." : "");
+	aset_baris("Catatan", '<textarea class="form-control" name="catatan" rows="3" maxlength="500">'.e($v["catatan"]).'</textarea>');
+	?>
 	<input type="submit" name="simpan" value="Simpan" class="btn btn-primary pull-right btn-mini" />
 	<a href="aset" class="btn btn-danger pull-right btn-mini">Batal</a>
 </form>

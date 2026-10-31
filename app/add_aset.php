@@ -1,17 +1,22 @@
 <?php
 include_once("_aset_awal.php");
 $menu = "menu_aset";
-$judul = "Tambah Aset";
-$sub = "Catat barang baru beserta jumlah awalnya";
+$judul = "Aset";
+$sub = "Masukan data aset";
 $tombol = "";
+$ikon = "fa fa-plus-square-o";
+$remah = [["Aset","aset"],["Add Aset",null]];
 $adalah_edit = false;
 $daftar_outlet = aset_daftar_outlet($pdo);
+$daftar_uom = aset_daftar_uom($pdo);
+$uom_awal = 0;
+foreach($daftar_uom as $u){ if(strcasecmp($u["nama"], "Pcs") === 0){ $uom_awal = (int)$u["id"]; break; } }
 if($super){
 	$daftar_kategori = $pdo->query("SELECT tb_aset_kategori.id, CONCAT(tb_aset_kategori.nama,' (',tb_mitra.nama,')') AS nama FROM tb_aset_kategori INNER JOIN tb_mitra ON tb_mitra.id=tb_aset_kategori.id_mitra WHERE tb_aset_kategori.status=0 ORDER BY tb_mitra.nama, tb_aset_kategori.nama")->fetchAll();
 }else{
 	$daftar_kategori = aset_daftar_kategori($pdo, $id_mitra);
 }
-$v = ["nama" => "", "kode" => "", "merek" => "", "satuan" => "pcs", "nilai_satuan" => "0", "tanggal_beli" => "", "pemasok" => "",
+$v = ["nama" => "", "kode" => "", "merek" => "", "id_uom" => $uom_awal, "nilai_satuan" => "0", "tanggal_beli" => "", "pemasok" => "",
 	"catatan" => "", "foto" => "", "id_outlet" => count($daftar_outlet) === 1 ? $daftar_outlet[0]["id"] : 0, "id_kategori" => 0, "jumlah_awal" => "1"];
 $galat = null;
 
@@ -32,8 +37,8 @@ if($_SERVER["REQUEST_METHOD"] === "POST"){
 		if($galat === null){
 			try{
 				$kode = $data["kode"] !== "" ? $data["kode"] : "TMP".bin2hex(random_bytes(6));
-				$pdo->prepare("INSERT INTO tb_aset SET id_mitra=?,id_outlet=?,id_kategori=?,kode=?,nama=?,merek=?,satuan=?,nilai_satuan=?,tanggal_beli=?,pemasok=?,foto=?,catatan=?,username=?")
-					->execute([$data["id_mitra"], $data["id_outlet"], $data["id_kategori"], $kode, $data["nama"], $data["merek"], $data["satuan"], $data["nilai_satuan"], $data["tanggal_beli"], $data["pemasok"], $foto, $data["catatan"], $username]);
+				$pdo->prepare("INSERT INTO tb_aset SET id_mitra=?,id_outlet=?,id_kategori=?,kode=?,nama=?,merek=?,id_uom=?,nilai_satuan=?,tanggal_beli=?,pemasok=?,foto=?,catatan=?,username=?")
+					->execute([$data["id_mitra"], $data["id_outlet"], $data["id_kategori"], $kode, $data["nama"], $data["merek"], $data["id_uom"], $data["nilai_satuan"], $data["tanggal_beli"], $data["pemasok"], $foto, $data["catatan"], $username]);
 				$id_baru = (int)$pdo->lastInsertId();
 				if($data["kode"] === ""){
 					$pdo->prepare("UPDATE tb_aset SET kode=? WHERE id=?")->execute(["AST-".str_pad($id_baru, 5, "0", STR_PAD_LEFT), $id_baru]);
