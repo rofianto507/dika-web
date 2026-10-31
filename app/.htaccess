@@ -43,6 +43,7 @@ RewriteRule ^aset-lokasi$ aset_lokasi.php [NC,L]
 RewriteRule ^aset-lokasi-add$ add_aset_lokasi.php [NC,L]
 RewriteRule ^aset-lokasi-edit-([0-9]+)$ edit_aset_lokasi.php?nmr=$1 [L]
 RewriteRule ^aset-lokasi-delete-([0-9]+)$ delete_aset_lokasi.php?nmr=$1 [L]
+RewriteRule ^struk$ pengaturan_struk.php [NC,L]
 
 RewriteRule ^shift$ shift.php [NC,L]
 RewriteRule ^shift-add$ add_shift.php [NC,L]

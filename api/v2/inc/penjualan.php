@@ -7,12 +7,14 @@ const STATUS_LABEL = [0 => 'baru', 1 => 'lunas', 2 => 'simpan'];
 function sql_penjualan(){
 	return "SELECT tb_penjualan.*
 		, tb_sesi.kode AS kode_sesi
+		, tb_shift.nama AS nama_shift
 		, tb_user.nama AS nama_petugas
 		, tb_pelanggan.nama AS nama_pelanggan
 		, COALESCE((SELECT SUM(d.subtotal) FROM tb_detail_penjualan d WHERE d.id_penjualan=tb_penjualan.id),0) AS subtotal_item
 		, (SELECT COUNT(*) FROM tb_detail_penjualan d WHERE d.id_penjualan=tb_penjualan.id) AS jumlah_item
 		FROM tb_penjualan
 		LEFT JOIN tb_sesi ON tb_sesi.id = tb_penjualan.id_sesi
+		LEFT JOIN tb_shift ON tb_shift.id = tb_sesi.id_shift
 		LEFT JOIN tb_user ON tb_user.username = tb_penjualan.username
 		LEFT JOIN tb_pelanggan ON tb_pelanggan.id = tb_penjualan.id_pelanggan";
 }
@@ -28,6 +30,7 @@ function format_penjualan($r){
 		'datecreated' => $r["datecreated"],
 		'id_sesi' => (int)$r["id_sesi"],
 		'kode_sesi' => $r["kode_sesi"],
+		'nama_shift' => $r["nama_shift"],
 		'username' => $r["username"],
 		'nama_petugas' => $r["nama_petugas"],
 		'id_pelanggan' => (int)$r["id_pelanggan"],

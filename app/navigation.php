@@ -28,6 +28,7 @@ $menu_meja="";
 $menu_aset="";
 $menu_aset_kategori="";
 $menu_aset_lokasi="";
+$menu_struk="";
 $menu_rekening="";
 $menu_report_revenue="";
 $menu_report_sales="";
@@ -76,6 +77,8 @@ if($menu=="menu_uom"){
 	$menu_aset_kategori="active";
 }else if($menu=="menu_aset_lokasi"){
 	$menu_aset_lokasi="active";
+}else if($menu=="menu_struk"){
+	$menu_struk="active";
 }else if($menu=="menu_rekening"){
 	$menu_rekening="active";
 }else if($menu=="menu_report_revenue"){
@@ -110,7 +113,7 @@ $grup_menu = [
 	["menu_penambahan_stok", "menu_penyesuaian_stok", "menu_riwayat_stok"],
 	["menu_pendapatan", "menu_pengeluaran"],
 	["menu_aset", "menu_aset_kategori", "menu_aset_lokasi"],
-	["menu_akun", "menu_hapus_akun", "menu_kasir", "menu_kategori", "menu_meja", "menu_mitra", "menu_outlet", "menu_pelanggan", "menu_produk", "menu_rekening", "menu_shift", "menu_uom"]
+	["menu_akun", "menu_hapus_akun", "menu_kasir", "menu_kategori", "menu_meja", "menu_mitra", "menu_outlet", "menu_pelanggan", "menu_produk", "menu_rekening", "menu_shift", "menu_struk", "menu_uom"]
 ];
 $buka_grup = [];
 foreach($grup_menu as $i => $daftar_menu){
@@ -293,6 +296,11 @@ foreach($grup_menu as $i => $daftar_menu){
 												<li class="<?php echo $menu_outlet; ?>">
 													<a href="outlet" class="waves-effect waves-dark">
 														<span class="pcoded-mtext">Outlet</span>
+													</a>
+												</li>
+												<li class="<?php echo $menu_struk; ?>">
+													<a href="struk" class="waves-effect waves-dark">
+														<span class="pcoded-mtext">Pengaturan Struk</span>
 													</a>
 												</li>
 												 
