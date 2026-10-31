@@ -22,6 +22,8 @@ $menu_pemasok="";
 $menu_sesi="";
 $menu_outlet="";
 $menu_meja="";
+$menu_aset="";
+$menu_aset_kategori="";
 $menu_rekening="";
 $menu_report_revenue="";
 $menu_report_sales="";
@@ -64,6 +66,10 @@ if($menu=="menu_uom"){
 	$menu_outlet="active";
 }else if($menu=="menu_meja"){
 	$menu_meja="active";
+}else if($menu=="menu_aset"){
+	$menu_aset="active";
+}else if($menu=="menu_aset_kategori"){
+	$menu_aset_kategori="active";
 }else if($menu=="menu_rekening"){
 	$menu_rekening="active";
 }else if($menu=="menu_report_revenue"){
@@ -91,6 +97,19 @@ if($menu=="menu_uom"){
 }else if($menu=="menu_labarugi"){
 	$menu_labarugi="active";
 }
+// Hanya grup menu yang memuat halaman aktif yang dibuka; grup lain tertutup
+$grup_menu = [
+	["menu_pembelian", "menu_penjualan", "menu_sesi"],
+	["menu_grafik", "menu_labarugi", "menu_report_bill", "menu_report_revenue", "menu_report_sales"],
+	["menu_penambahan_stok", "menu_penyesuaian_stok", "menu_riwayat_stok"],
+	["menu_pendapatan", "menu_pengeluaran"],
+	["menu_aset", "menu_aset_kategori"],
+	["menu_akun", "menu_hapus_akun", "menu_kasir", "menu_kategori", "menu_meja", "menu_mitra", "menu_outlet", "menu_pelanggan", "menu_produk", "menu_rekening", "menu_shift", "menu_uom"]
+];
+$buka_grup = [];
+foreach($grup_menu as $i => $daftar_menu){
+	$buka_grup[$i] = in_array($menu, $daftar_menu, true) ? "active pcoded-trigger" : "";
+}
  ?>
 				 
 						<!-- [ navigation menu ] start -->
@@ -107,7 +126,7 @@ if($menu=="menu_uom"){
                                             <span class="pcoded-mtext">Dashboard</span>
                                         </a>
                                     </li>
-										<li class="pcoded-hasmenu active pcoded-trigger">
+										<li class="pcoded-hasmenu <?php echo $buka_grup[0]; ?>">
 											<a href="javascript:void(0)" class="waves-effect waves-dark">
 												<span class="pcoded-micon"><i class="feather icon-monitor"></i></span>
 												<span class="pcoded-mtext">Transaksi</span>
@@ -136,7 +155,7 @@ if($menu=="menu_uom"){
 												 
 											 
 										</li> 
-										<li class="pcoded-hasmenu pcoded-trigger active">
+										<li class="pcoded-hasmenu <?php echo $buka_grup[1]; ?>">
 											<a href="javascript:void(0)" class="waves-effect waves-dark">
 												<span class="pcoded-micon"><i class="feather icon-printer"></i></span>
 												<span class="pcoded-mtext">Laporan</span>
@@ -170,7 +189,7 @@ if($menu=="menu_uom"){
 											</ul>
 										</li> 
 										<?php if($akses!=0){ ?>
-										<li class="pcoded-hasmenu pcoded-trigger active">
+										<li class="pcoded-hasmenu <?php echo $buka_grup[2]; ?>">
 											<a href="javascript:void(0)" class="waves-effect waves-dark">
 												<span class="pcoded-micon"><i class="feather icon-grid"></i></span>
 												<span class="pcoded-mtext">Stok</span>
@@ -195,7 +214,7 @@ if($menu=="menu_uom"){
 											</ul>
 										</li> 
 										<?php } ?>
-										<li class="pcoded-hasmenu active pcoded-trigger">
+										<li class="pcoded-hasmenu <?php echo $buka_grup[3]; ?>">
 											<a href="javascript:void(0)" class="waves-effect waves-dark">
 												<span class="pcoded-micon"><i class="feather icon-server"></i></span>
 												<span class="pcoded-mtext">Aruskas</span>
@@ -218,7 +237,25 @@ if($menu=="menu_uom"){
 												 
 											 
 										</li>
-										<li class="pcoded-hasmenu active pcoded-trigger">
+										<li class="pcoded-hasmenu <?php echo $buka_grup[4]; ?>">
+											<a href="javascript:void(0)" class="waves-effect waves-dark">
+												<span class="pcoded-micon"><i class="feather icon-box"></i></span>
+												<span class="pcoded-mtext">Aset</span>
+											</a>
+											<ul class="pcoded-submenu">
+												<li class="<?php echo $menu_aset; ?>">
+													<a href="aset" class="waves-effect waves-dark">
+														<span class="pcoded-mtext">Daftar Aset</span>
+													</a>
+												</li>
+												<li class="<?php echo $menu_aset_kategori; ?>">
+													<a href="aset-kategori" class="waves-effect waves-dark">
+														<span class="pcoded-mtext">Kategori Aset</span>
+													</a>
+												</li>
+											</ul>
+										</li>
+										<li class="pcoded-hasmenu <?php echo $buka_grup[5]; ?>">
 											<a href="javascript:void(0)" class="waves-effect waves-dark">
 												<span class="pcoded-micon">
 													<i class="feather icon-layers"></i>

@@ -1,0 +1,5 @@
+# Folder unggahan foto aset: tanpa daftar folder dan tanpa eksekusi skrip
+Options -Indexes
+<FilesMatch "\.(php|phtml|phar|php[0-9])$">
+	Require all denied
+</FilesMatch>

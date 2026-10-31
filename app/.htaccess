@@ -29,6 +29,16 @@ RewriteRule ^meja-add$ add_meja.php [NC,L]
 RewriteRule ^meja-edit-([0-9]+)$ edit_meja.php?nmr=$1
 RewriteRule ^meja-delete-([0-9]+)$ delete_meja.php?nmr=$1
 
+RewriteRule ^aset$ aset.php [NC,L]
+RewriteRule ^aset-add$ add_aset.php [NC,L]
+RewriteRule ^aset-edit-([0-9]+)$ edit_aset.php?nmr=$1 [L]
+RewriteRule ^aset-detail-([0-9]+)$ detail_aset.php?nmr=$1 [L]
+RewriteRule ^aset-delete-([0-9]+)$ delete_aset.php?nmr=$1 [L]
+RewriteRule ^aset-mutasi$ aset_mutasi.php [NC,L]
+RewriteRule ^aset-kategori$ aset_kategori.php [NC,L]
+RewriteRule ^aset-kategori-edit-([0-9]+)$ edit_aset_kategori.php?nmr=$1 [L]
+RewriteRule ^aset-kategori-delete-([0-9]+)$ delete_aset_kategori.php?nmr=$1 [L]
+
 RewriteRule ^shift$ shift.php [NC,L]
 RewriteRule ^shift-add$ add_shift.php [NC,L]
 RewriteRule ^shift-edit-([0-9]+)$ edit_shift.php?nmr=$1

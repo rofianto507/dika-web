@@ -1,7 +1,7 @@
 <?php 
 session_start();
 include_once("../config/configuration.php");
-$menu="menu_uom"; 
+$menu="menu_pelanggan"; 
 if($_SESSION["user"]!="" && $_SESSION["pass"]!=""){ 
 $akses=$_SESSION["akses"];
 	$alamat=$_SESSION["alamat"];

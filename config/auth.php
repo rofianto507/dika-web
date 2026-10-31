@@ -63,7 +63,7 @@ function boleh_ubah($pdo, $tabel, $id){
 	$id_mitra = isset($_SESSION["id_mitra"]) ? $_SESSION["id_mitra"] : 0;
 	if($tabel == "tb_user"){
 		$qry = "SELECT 1 FROM tb_user INNER JOIN tb_petugas ON tb_petugas.username=tb_user.username WHERE tb_user.id=? AND tb_petugas.id_mitra=? LIMIT 1";
-	}else if(in_array($tabel, ["tb_aruskas","tb_kategori","tb_outlet","tb_pelanggan","tb_produk","tb_rekening","tb_sesi","tb_shift","tb_stok_adj","tb_table","tb_uom"], true)){
+	}else if(in_array($tabel, ["tb_aruskas","tb_aset","tb_aset_kategori","tb_kategori","tb_outlet","tb_pelanggan","tb_produk","tb_rekening","tb_sesi","tb_shift","tb_stok_adj","tb_table","tb_uom"], true)){
 		$qry = "SELECT 1 FROM `$tabel` WHERE id=? AND id_mitra=? LIMIT 1";
 	}else{
 		// tb_akun, tb_mitra, dan tabel lain hanya untuk super admin

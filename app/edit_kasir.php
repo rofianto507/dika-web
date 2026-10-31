@@ -2,7 +2,7 @@
 session_start();
 include_once("../config/configuration.php");
 include_once("../config/auth.php");
-$menu="menu_uom"; 
+$menu="menu_kasir"; 
 if($_SESSION["user"]!="" && $_SESSION["pass"]!=""){ 
 $akses=$_SESSION["akses"];
 	$alamat=$_SESSION["alamat"];
