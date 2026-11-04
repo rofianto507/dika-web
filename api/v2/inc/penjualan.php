@@ -148,7 +148,7 @@ function siapkan_item($pdo, $k){
 		}
 	}
 	$tanda = implode(",", array_fill(0, count($gabung), "?"));
-	$stmt = $pdo->prepare("SELECT id, nama, harga_jual FROM tb_produk WHERE id_mitra=? AND status=0 AND id IN ($tanda)");
+	$stmt = $pdo->prepare("SELECT id, nama, harga_jual, harga_modal FROM tb_produk WHERE id_mitra=? AND status=0 AND id IN ($tanda)");
 	$stmt->execute(array_merge([$k["id_mitra"]], array_keys($gabung)));
 	$produk = [];
 	foreach($stmt as $p){
@@ -162,6 +162,7 @@ function siapkan_item($pdo, $k){
 		$harga = (float)$produk[$id]["harga_jual"];
 		$hasil[$id] = [
 			'harga' => $harga,
+			'modal' => (float)$produk[$id]["harga_modal"],
 			'qty' => $g['qty'],
 			'subtotal' => round($harga * $g['qty'], 2),
 			// aplikasi lama menyimpan nama produk di catatan item
@@ -198,8 +199,8 @@ function sinkron_item($pdo, $k, $id_penjualan, $kode, $items){
 				catat_stok($pdo, $k, $selisih > 0 ? "DEDUCTION" : "ADDITION", abs($selisih), $id_produk, $kode, $id_penjualan);
 			}
 		}else{
-			$pdo->prepare("INSERT INTO tb_detail_penjualan SET id_penjualan=?, id_produk=?, harga=?, qty=?, subtotal=?, catatan=?")
-				->execute([$id_penjualan, $id_produk, $it['harga'], $it['qty'], $it['subtotal'], $it['catatan']]);
+			$pdo->prepare("INSERT INTO tb_detail_penjualan SET id_penjualan=?, id_produk=?, harga=?, harga_modal=?, qty=?, subtotal=?, catatan=?")
+				->execute([$id_penjualan, $id_produk, $it['harga'], $it['modal'], $it['qty'], $it['subtotal'], $it['catatan']]);
 			catat_stok($pdo, $k, "DEDUCTION", $it['qty'], $id_produk, $kode, $id_penjualan);
 		}
 	}
@@ -264,6 +265,11 @@ function penjualan_simpan($pdo, $id = null){
 			}
 			$id = (int)$lama["id"];
 			$kode = $lama["kode"];
+			// uang yang diterima harus tercatat di sesi yang sedang terbuka
+			$sesi = sesi_terbuka($pdo, $k);
+			if(!$sesi){
+				throw new ApiError("Buka sesi kasir terlebih dahulu", 409);
+			}
 		}
 
 		$items = siapkan_item($pdo, $k);
@@ -291,8 +297,17 @@ function penjualan_simpan($pdo, $id = null){
 				}
 				$metode_dp = $dp > 0 ? validasi_metode($pdo, $k, ambil("metode_bayar_dp"), "Metode bayar DP") : null;
 			}
-			$pdo->prepare("UPDATE tb_penjualan SET status=2, diskon=?, pajak=?, service=?, dp=?, metode_bayar_dp=?, id_pelanggan=?, meja=?, cover=?, catatan=? WHERE id=?")
-				->execute([$diskon, $pajak, $service, $dp, $metode_dp, $id_pelanggan, $meja, $cover, $catatan, $id]);
+			// sesi tempat DP diterima: tetap bila DP tidak berubah, sesi sekarang bila DP baru atau berubah
+			$id_sesi_dp = null;
+			if($dp > 0){
+				if($dp == (float)$lama["dp"]){
+					$id_sesi_dp = $lama["id_sesi_dp"] !== null ? (int)$lama["id_sesi_dp"] : (int)$lama["id_sesi"];
+				}else{
+					$id_sesi_dp = (int)$sesi["id"];
+				}
+			}
+			$pdo->prepare("UPDATE tb_penjualan SET status=2, diskon=?, pajak=?, service=?, dp=?, metode_bayar_dp=?, id_sesi_dp=?, id_pelanggan=?, meja=?, cover=?, catatan=? WHERE id=?")
+				->execute([$diskon, $pajak, $service, $dp, $metode_dp, $id_sesi_dp, $id_pelanggan, $meja, $cover, $catatan, $id]);
 			catat_riwayat($pdo, $k["username"], $id, "melakukan transaksi penyimpanan");
 			$pesan = "Tagihan disimpan";
 		}else{
@@ -305,8 +320,10 @@ function penjualan_simpan($pdo, $id = null){
 			if($diterima < $sisa){
 				throw new ApiError("Uang diterima kurang dari sisa tagihan", 422);
 			}
-			$pdo->prepare("UPDATE tb_penjualan SET status=1, diskon=?, pajak=?, service=?, diterima=?, kembalian=?, metode_bayar=?, id_pelanggan=?, meja=?, cover=?, catatan=? WHERE id=?")
-				->execute([$diskon, $pajak, $service, $diterima, $diterima - $sisa, $metode, $id_pelanggan, $meja, $cover, $catatan, $id]);
+			// DP yang sudah diterima di sesi lain tetap tercatat di sesi itu; sisa pembayaran masuk sesi sekarang
+			$id_sesi_dp = $dp > 0 ? ($lama["id_sesi_dp"] !== null ? (int)$lama["id_sesi_dp"] : (int)$lama["id_sesi"]) : null;
+			$pdo->prepare("UPDATE tb_penjualan SET status=1, id_sesi=?, id_sesi_dp=?, diskon=?, pajak=?, service=?, diterima=?, kembalian=?, metode_bayar=?, id_pelanggan=?, meja=?, cover=?, catatan=? WHERE id=?")
+				->execute([(int)$sesi["id"], $id_sesi_dp, $diskon, $pajak, $service, $diterima, $diterima - $sisa, $metode, $id_pelanggan, $meja, $cover, $catatan, $id]);
 			catat_riwayat($pdo, $k["username"], $id, "melakukan transaksi pembayaran");
 			$pesan = "Pembayaran berhasil";
 		}

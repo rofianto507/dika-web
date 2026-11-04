@@ -42,6 +42,8 @@ $menu_pendapatan="";
 $menu_pengeluaran="";
 $menu_grafik="";
 $menu_labarugi="";
+$menu_aruskas="";
+$menu_sesi_tertunda="";
 
 if($menu=="menu_uom"){
 	$menu_uom="active";
@@ -103,15 +105,19 @@ if($menu=="menu_uom"){
 	$menu_pengeluaran="active";
 }else if($menu=="menu_grafik"){
 	$menu_grafik="active";
+}else if($menu=="menu_aruskas"){
+	$menu_aruskas="active";
+}else if($menu=="menu_sesi_tertunda"){
+	$menu_sesi_tertunda="active";
 }else if($menu=="menu_labarugi"){
 	$menu_labarugi="active";
 }
 // Hanya grup menu yang memuat halaman aktif yang dibuka; grup lain tertutup
 $grup_menu = [
 	["menu_pembelian", "menu_penjualan", "menu_sesi"],
-	["menu_grafik", "menu_labarugi", "menu_report_bill", "menu_report_revenue", "menu_report_sales"],
+	["menu_grafik", "menu_labarugi", "menu_aruskas", "menu_report_bill", "menu_report_revenue", "menu_report_sales"],
 	["menu_penambahan_stok", "menu_penyesuaian_stok", "menu_riwayat_stok"],
-	["menu_pendapatan", "menu_pengeluaran"],
+	["menu_pendapatan", "menu_pengeluaran", "menu_sesi_tertunda"],
 	["menu_aset", "menu_aset_kategori", "menu_aset_lokasi"],
 	["menu_akun", "menu_hapus_akun", "menu_kasir", "menu_kategori", "menu_meja", "menu_mitra", "menu_outlet", "menu_pelanggan", "menu_produk", "menu_rekening", "menu_shift", "menu_struk", "menu_uom"]
 ];
@@ -195,6 +201,11 @@ foreach($grup_menu as $i => $daftar_menu){
 														<span class="pcoded-mtext">Laba Rugi</span>
 													</a>
 												</li> 
+												 <li class="<?php echo $menu_aruskas; ?>">
+													<a href="aruskas" class="waves-effect waves-dark">
+														<span class="pcoded-mtext">Arus Kas</span>
+													</a>
+												</li> 
 											</ul>
 										</li> 
 										<?php if($akses!=0){ ?>
@@ -237,6 +248,11 @@ foreach($grup_menu as $i => $daftar_menu){
 												<li class="<?php echo $menu_pengeluaran; ?>">
 													<a href="pengeluaran" class="waves-effect waves-dark">
 														<span class="pcoded-mtext">Pengeluaran</span>
+													</a>
+												</li>
+												<li class="<?php echo $menu_sesi_tertunda; ?>">
+													<a href="sesi-belum-posting" class="waves-effect waves-dark">
+														<span class="pcoded-mtext">Sesi Belum Dijurnal</span>
 													</a>
 												</li>
 												 										

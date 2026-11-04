@@ -110,7 +110,7 @@ $akses=$_SESSION["akses"];
                    <tr> 
 					  <td>Aksi</td>  
 				  <td>Nama</td> 
-					  <td>Kategori</td> 	
+					  <td>Kategori</td> <td>Jenis</td> 	
                    </tr>  
                 </thead> 
 				<?php
@@ -137,7 +137,7 @@ $akses=$_SESSION["akses"];
 					</td>';
 				echo '
 					  <td>'.$row["nama"].'</td>  		
-				 		 <td>'.$row["kategori"].'</td>  		
+				 		 <td>'.$row["kategori"].'</td><td>'.htmlspecialchars((string)$row["jenis"]).'</td>  		
                 
                       </tr>  
                                ';  
@@ -148,6 +148,7 @@ $akses=$_SESSION["akses"];
                 <th></th>
                 <th></th>
                  <th></th>
+	                <th></th>
 				 
             </tr>
         </tfoot>

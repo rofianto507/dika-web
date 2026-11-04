@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__.'/keuangan.php';
 // Batas durasi sesi kasir (sesi yang lupa ditutup). Dipakai bersama oleh API v2, halaman web Sesi, dan cron.
 // Sesi terbuka lebih lama dari SESI_BATAS_JAM sejak dibuka ditutup otomatis. Mulai SESI_PERINGATAN_JAM jam
 // sebelum batas, aplikasi kasir dan halaman Sesi menampilkan peringatan agar sesi ditutup manual.
@@ -51,7 +52,12 @@ function tutup_sesi_melebihi_batas($pdo, $username = null, $id_mitra = null){
 		->execute(array_merge([$catatan], $ids));
 	$stmt = $pdo->prepare("SELECT s.id, s.kode, s.username, s.id_mitra, s.datestart, s.dateend FROM tb_sesi s WHERE s.id IN ($in) ORDER BY s.id");
 	$stmt->execute($ids);
-	return $stmt->fetchAll();
+	$hasil = $stmt->fetchAll();
+	// jurnal kas diposting otomatis; gagal posting tidak membatalkan penutupan
+	foreach($ids as $id_sesi){
+		keu_posting_otomatis($pdo, $id_sesi);
+	}
+	return $hasil;
 }
 
 // Tutup satu sesi secara manual oleh pengelola (halaman web). Hanya sesi yang sudah masuk masa peringatan.
@@ -64,6 +70,10 @@ function tutup_sesi_oleh_pengelola($pdo, $id_sesi, $nama_pengelola){
 			s.catatan = LEFT(TRIM(CONCAT(COALESCE(s.catatan, ''), ' ', ?)), 300)
 		WHERE s.id=? AND s.status=0 AND s.dateend IS NULL AND s.datestart <= (NOW() - INTERVAL ".((int)SESI_BATAS_JAM - (int)SESI_PERINGATAN_JAM)." HOUR)");
 	$stmt->execute([$catatan, (int)$id_sesi]);
-	return $stmt->rowCount() === 1;
+	$ditutup = ($stmt->rowCount() === 1);
+	if($ditutup){
+		keu_posting_otomatis($pdo, (int)$id_sesi);
+	}
+	return $ditutup;
 }
 ?>

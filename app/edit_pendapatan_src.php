@@ -142,7 +142,7 @@ FROM
 																	echo "<div class='alert alert-danger'><b>Data tidak valid.</b></div>";
 																}else{
 																	// nominal tidak bisa diubah dari form; kondisi id_mitra mencegah mengubah jurnal mitra lain
-																	$qry = "update tb_aruskas set id_akun=?,keterangan=?,tanggal=?,id_outlet=? where src=? and id_mitra=?";
+																	$qry = "update tb_aruskas set id_akun=?,keterangan=CONCAT(?, IF(metode IS NULL OR metode='', '', CONCAT(' - ', metode))),tanggal=?,id_outlet=? where src=? and id_mitra=?";
 																	$stmt = $pdo->prepare($qry);
 																	if($stmt->execute([$id_akun,$keterangan,$tanggal,$id_outlet,$src,$row["id_mitra"]])){
 																		echo "<meta http-equiv='refresh' content='0; url=pendapatan'>";
@@ -189,7 +189,7 @@ FROM
 															<div class="row mb-3">
                                                                 <label class="form-label col-sm-2 col-form-label">Nominal</label>
                                                                 <div class="col-sm-10">
-                                                                    <input type="number" class="form-control" value="<?php echo $row["nominal"]; ?>" name="nominal" readonly>
+                                                                    <input type="number" class="form-control" value="<?php $sm=$pdo->prepare("select coalesce(sum(nominal),0) from tb_aruskas where src=? and id_mitra=?"); $sm->execute([$src,$row["id_mitra"]]); echo e($sm->fetchColumn()); ?>" name="nominal" readonly>
                                                                 </div>
                                                             </div>
 															<div class="row mb-3">

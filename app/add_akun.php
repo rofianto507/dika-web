@@ -1,6 +1,8 @@
 <?php 
 session_start();
 include_once("../config/configuration.php");
+include_once("../config/auth.php");
+include_once("../config/keuangan.php");
 $menu="menu_akun"; 
 if($_SESSION["user"]!="" && $_SESSION["pass"]!=""){ 
 $akses=$_SESSION["akses"];
@@ -103,9 +105,11 @@ $akses=$_SESSION["akses"];
 														if(isset($_POST["mitra"])){
 															$nama=addslashes($_POST["nama"]);
 															$kategori=addslashes($_POST["kategori"]);
-															$qry = "insert into tb_akun set nama=?,kategori=?";
+															$jenis=(string)($_POST["jenis"] ?? "OPERASIONAL");
+															if(!isset(KEU_JENIS_AKUN[$jenis])){ $jenis="OPERASIONAL"; }
+															$qry = "insert into tb_akun set nama=?,kategori=?,jenis=?";
 															$stmt = $pdo->prepare($qry);	
-															if($stmt->execute([$nama,$kategori])){
+															if($stmt->execute([$nama,$kategori,$jenis])){
 																echo "<meta http-equiv='refresh' content='0; url=akun'>";
 																echo "<div class='alert alert-success alert-dismissable'>
 																							  <button type='button' class='close' data-dismiss='alert' aria-hidden='true'>&times;</button>
@@ -135,6 +139,15 @@ $akses=$_SESSION["akses"];
 																		<option value="PENDAPATAN" selected>PENDAPATAN</option>
 																		<option value="PENGELUARAN">PENGELUARAN</option>
 																	</select>
+                                                                </div>
+                                                            </div> 
+															  <div class="row mb-3">
+                                                                <label class="form-label col-sm-2 col-form-label">Jenis</label>
+                                                                <div class="col-sm-10">
+                                                                    <select name="jenis" class="form-control" required>
+																		<?php foreach(KEU_JENIS_AKUN as $kj => $kl){ echo "<option value='".e($kj)."'".(($jenis_akun ?? 'OPERASIONAL') === $kj ? " selected" : "").">".e($kl)."</option>"; } ?>
+																	</select>
+																	<small class="text-muted">Menentukan akun ini masuk Laba Rugi (Penjualan, Operasional) atau hanya Arus Kas.</small>
                                                                 </div>
                                                             </div> 
 															  <div class="box-footer">

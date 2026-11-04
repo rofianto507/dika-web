@@ -1,16 +1,19 @@
 <?php 
 session_start();
 include_once("../config/configuration.php");
+include_once("../config/auth.php");
+include_once("../config/keuangan.php");
 $menu="menu_labarugi"; 
-if($_SESSION["user"]!="" && $_SESSION["pass"]!=""){ 
-$akses=$_SESSION["akses"];
+if(!empty($_SESSION["user"]) && !empty($_SESSION["pass"])){ 
+	$akses=$_SESSION["akses"];
 	$alamat=$_SESSION["alamat"];
 	$id_mitra=$_SESSION["id_mitra"];
 	$username=$_SESSION["user"];
 	$nama=$_SESSION["nama"];
 	$logo=$_SESSION["logo"];
 	$kode=$_SESSION["kode"];
-	$akses=$_SESSION["akses"];
+	$sumber = isset($_POST["rekap"]) ? $_POST : ["startdate" => date("Y-m-01"), "enddate" => date("Y-m-d")];
+	$f = keu_filter($pdo, $akses, $id_mitra, $sumber);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -77,7 +80,7 @@ $akses=$_SESSION["akses"];
 	                                        <i class="fa fa-file-text bg-c-blue"></i>
 	                                        <div class="d-inline">
 	                                            <h5>Laporan Laba Rugi</h5>
-	                                            <span>Disini dapat melihat pelaporan laba rugi</span>
+	                                            <span>Pendapatan dikurangi HPP dan biaya operasional</span>
 	                                        </div>
 	                                    </div>
 	                                </div>
@@ -102,258 +105,68 @@ $akses=$_SESSION["akses"];
 											<div class="row">
 												<div class="col-sm-12">
 												
-													<div class="card">
-														<?php 
-														 $str_outlet="-";
-														 $id_outlet=1;
-													if($akses!=0){
-														 
-														 $qrySatuan="select* from tb_outlet where status=0 and id_mitra=$id_mitra limit 1";
-														 $stmt = $pdo->prepare($qrySatuan);
-														 $stmt->execute();
-														 $row3 = $stmt->fetch();
-														 $str_outlet=$row3["nama"];
-														 $id_outlet=$row3["id"];
-													 }
 													
-													 
-													$filter_str = date("d F Y", strtotime("now"));													 													
-													$startdate = date("Y-m-d", strtotime("now"));
-													$enddate = date("Y-m-d", strtotime("now"));
-													$filter_start=$startdate." 00:00:00";
-													$filter_end=$enddate." 23:59:59";													
-													if(isset($_POST["rekap"])){
-															$startdate =date("Y-m-d", strtotime($_POST['startdate']));	
-															$enddate =date("Y-m-d", strtotime($_POST['enddate']));																
-															$filter_str = date("d ", strtotime($_POST['startdate']))." - ".date("d F Y", strtotime($_POST['enddate']));	
-															$filter_start=$startdate." 00:00:00";
-															$filter_end=$enddate." 23:59:59";
-															//outlet
-															$id_outlet=$_POST["id_outlet"];
-															$qrySatuan="select* from tb_outlet where status=0 and id=$id_outlet ";
-															 $stmt = $pdo->prepare($qrySatuan);
-															 $stmt->execute();
-															 $row3 = $stmt->fetch();
-															 $str_outlet=$row3["nama"];
-														}
-													 
-												?>
-                                                    <div class="card-header">
-                                                       <form action="" method="post" class="form-horizontal" enctype="multipart/form-data" >
-																<div class="row">
-																	<label class="form-label col-sm-6 col-lg-7 col-form-label"> <h5><?php  echo "Laporan Laba Rugi ".$filter_str; ?> </h5><br/><?php echo $str_outlet; ?></label>
-																	<div class="col-sm-6 col-lg-5">
-																		<div class="input-group input-group-button">
-																			<select name="id_outlet" class="form-control" required>
-																				<?php 
-																				if($akses==0){
-																					$qrySatuan="select* from tb_outlet where status=0";
-																				}else{
-																					$qrySatuan="select* from tb_outlet where status=0 and id_mitra=$id_mitra";
-																				}
-																				$stmt = $pdo->prepare($qrySatuan);
-																				$stmt->execute();
-																			 
-																				while ($row2 = $stmt->fetch()) {
-																					echo "<option value='".$row2['id']."'>".$row2['nama']."</option>";
-																				}
-																					
-																				?>
-																			</select>
-																			<input type="date" name="startdate"  class="form-control" required>     
-																			<input type="date" name="enddate"  class="form-control" required>     
-																			 <button class="btn btn-primary waves-effect waves-light" type="submit" name="rekap">
-																				<i class="fa fa-search"></i>
-																			</button>
-																			 
-																		</div>
-																	</div>
-																</div>
-														</form>
-                                                    </div> 
-														<div class="card-block">
- <b style="font-weight:bold;">PENDAPATAN</b> 										
-		 <div class="dt-responsive table-responsive">
-			<table id="basic-btn1" class="table table-bordered nowrap">			
-				<thead style="background-color:lightgrey;font-weight:bold;">  
-                   <tr> 
-				     
-					<td style="padding-top:5px;padding-bottom:5px;">Uraian</td>
-				 
-					<td style="width:100px;padding-top:5px;padding-bottom:5px;">Nominal</td>
-					<td style="width:120px;padding-top:5px;padding-bottom:5px;">Total</td> 
-					 
-					 
-                   </tr>  
-                </thead> 
-				<?php
-				 if($akses==0){ 
-				 if(isset($_POST["rekap"])){
-					 $qry = "SELECT `tb_aruskas`.*, `tb_akun`.`nama` AS `nama_akun` ,SUM(tb_aruskas.`nominal`) AS total
-	FROM `pato_db`.`tb_aruskas`
-	INNER JOIN `pato_db`.`tb_akun` 
-	ON (`tb_aruskas`.`id_akun` = `tb_akun`.`id`)					 
-	WHERE tb_aruskas.tipe='PENDAPATAN' AND tb_aruskas.`id_outlet`=$id_outlet	
-	AND tb_aruskas.`tanggal` BETWEEN '$startdate' AND '$enddate'	      
-        GROUP BY tb_aruskas.id_akun
-        ORDER BY tb_akun.nama ASC";
-				 }else{
-					 $qry = "SELECT `tb_aruskas`.*, `tb_akun`.`nama` AS `nama_akun`,SUM(tb_aruskas.`nominal`) AS total
-	FROM `pato_db`.`tb_aruskas`
-	INNER JOIN `pato_db`.`tb_akun` 
-	ON (`tb_aruskas`.`id_akun` = `tb_akun`.`id`)					 
-	WHERE tb_aruskas.tipe='PENDAPATAN'  
-	AND tb_aruskas.`tanggal` BETWEEN '$startdate' AND '$enddate'	      
-        GROUP BY tb_aruskas.id_akun
-        ORDER BY tb_akun.nama ASC";
-				 }
-				
-				 }else{
-					$qry = "SELECT `tb_aruskas`.*, `tb_akun`.`nama` AS `nama_akun` ,SUM(tb_aruskas.`nominal`) AS total
-	FROM `pato_db`.`tb_aruskas`
-	INNER JOIN `pato_db`.`tb_akun` 
-	ON (`tb_aruskas`.`id_akun` = `tb_akun`.`id`)					 
-	WHERE tb_aruskas.tipe='PENDAPATAN' AND tb_aruskas.`id_outlet`=$id_outlet	
-	AND tb_aruskas.`tanggal` BETWEEN '$startdate' AND '$enddate'	      
-        GROUP BY tb_aruskas.id_akun
-        ORDER BY tb_akun.nama ASC"; 
-				 }
-				 //echo $qry;
-				$stmt = $pdo->prepare($qry);
-				$stmt->execute();
-				$total_pendapatan=0;
-				while ($row = $stmt->fetch()) {
-				 $total_pendapatan=$total_pendapatan+$row["total"];
-                echo '
-					
-                     <tr> ';
-				
-				echo '
-			 
-					  <td style="padding-top:5px;padding-bottom:5px;">'.$row["nama_akun"].'</td>  		
-					 
-                     <td style="padding-top:5px;padding-bottom:5px;text-align: right;">'.number_format($row["total"],0).'</td> 
-					 <td style="padding-top:5px;padding-bottom:5px;"> </td> 
-					 
-					 
-					 
-				  
-                      </tr>  
-                               ';  
-                          }  
-			?>
-			<tfoot>
-            <tr>
-                
-                
-                 <th colspan="2" style="padding-top:5px;padding-bottom:5px;padding-left:30px;">Total Pendapatan</th>
-				  <th style="padding-top:5px;padding-bottom:5px;text-align: right;"><?php echo number_format($total_pendapatan,0)  ?></th>
-				  
-				   
-				 
-				 
-            </tr>
-        </tfoot>
-			</table> 
+<div class="card">
+<?php $JUDUL = "Laba Rugi"; $lr = keu_laba_rugi($pdo, $f); ?>
+<div class="card-header">
+	<form action="" method="post" class="form-horizontal">
+		<div class="row">
+			<label class="form-label col-sm-12 col-lg-5 col-form-label"><h5><?php echo e($JUDUL." ".date("d/m/Y", strtotime($f["dari"]))." - ".date("d/m/Y", strtotime($f["sampai"]))); ?></h5><br/><?php echo e($f["nama_outlet"]); ?></label>
+			<div class="col-sm-12 col-lg-7">
+				<div class="input-group input-group-button">
+					<select name="id_outlet" class="form-control">
+						<option value="0">Semua outlet</option>
+						<?php foreach(keu_daftar_outlet($pdo, $akses, $id_mitra) as $o){ ?>
+							<option value="<?php echo (int)$o["id"]; ?>"<?php echo (int)$o["id"] === $f["id_outlet"] ? " selected" : ""; ?>><?php echo e($o["nama"]); ?></option>
+						<?php } ?>
+					</select>
+					<input type="date" name="startdate" class="form-control" value="<?php echo e($f["dari"]); ?>" required>
+					<input type="date" name="enddate" class="form-control" value="<?php echo e($f["sampai"]); ?>" required>
+					<button class="btn btn-primary waves-effect waves-light" type="submit" name="rekap"><i class="fa fa-search"></i></button>
+				</div>
+			</div>
 		</div>
-		 <b style="font-weight:bold;">PENGELUARAN</b> 
-		  <div class="dt-responsive table-responsive">
-			<table id="basic-btn2" class="table table-bordered nowrap">			
-				<thead style="background-color:lightgrey;font-weight:bold;">  
-                   <tr> 
-				     
-					<td style="padding-top:5px;padding-bottom:5px;">Uraian</td>				 
-					<td style="width:100px;padding-top:5px;padding-bottom:5px;">Nominal</td>
-					<td style="width:120px;padding-top:5px;padding-bottom:5px;">Total</td> 
-					 
-					 
-                   </tr>  
-                </thead> 
-				<?php
-				 if($akses==0){ 
-				  if(isset($_POST["rekap"])){
-					  $qry = "SELECT `tb_aruskas`.*, `tb_akun`.`nama` AS `nama_akun` ,SUM(tb_aruskas.`nominal`) AS total
-	FROM `pato_db`.`tb_aruskas`
-	INNER JOIN `pato_db`.`tb_akun` 
-	ON (`tb_aruskas`.`id_akun` = `tb_akun`.`id`)					 
-	WHERE tb_aruskas.tipe='PENGELUARAN' AND tb_aruskas.`id_outlet`=$id_outlet	
-	AND tb_aruskas.`tanggal` BETWEEN '$startdate' AND '$enddate'	      
-        GROUP BY tb_aruskas.id_akun
-        ORDER BY tb_akun.nama ASC"; 
-				  }else{
-					 $qry = "SELECT `tb_aruskas`.*, `tb_akun`.`nama` AS `nama_akun`,SUM(tb_aruskas.`nominal`) AS total 
-	FROM `pato_db`.`tb_aruskas`
-	INNER JOIN `pato_db`.`tb_akun` 
-	ON (`tb_aruskas`.`id_akun` = `tb_akun`.`id`)					 
-	WHERE tb_aruskas.tipe='PENGELUARAN'  
-	AND tb_aruskas.`tanggal` BETWEEN '$startdate' AND '$enddate'	      
-        GROUP BY tb_aruskas.id_akun
-        ORDER BY tb_akun.nama ASC"; 
-				  }
-				
-				 }else{
-					$qry = "SELECT `tb_aruskas`.*, `tb_akun`.`nama` AS `nama_akun` ,SUM(tb_aruskas.`nominal`) AS total
-	FROM `pato_db`.`tb_aruskas`
-	INNER JOIN `pato_db`.`tb_akun` 
-	ON (`tb_aruskas`.`id_akun` = `tb_akun`.`id`)					 
-	WHERE tb_aruskas.tipe='PENGELUARAN' AND tb_aruskas.`id_outlet`=$id_outlet	
-	AND tb_aruskas.`tanggal` BETWEEN '$startdate' AND '$enddate'	      
-        GROUP BY tb_aruskas.id_akun
-        ORDER BY tb_akun.nama ASC"; 
-				 }
-				 
-				$stmt = $pdo->prepare($qry);
-				$stmt->execute();
-				$total_pengeluaran=0;
-				while ($row = $stmt->fetch()) {
-				 $total_pengeluaran=$total_pengeluaran+$row["total"];
-                echo '
-					
-                     <tr> ';
-				
-				echo '
-			 
-					  <td style="padding-top:5px;padding-bottom:5px;">'.$row["nama_akun"].'</td>  		
-					 
-                     <td style="padding-top:5px;padding-bottom:5px;text-align: right;">'.number_format($row["total"],0).'</td> 
-					 <td style="padding-top:5px;padding-bottom:5px;"> </td> 
-					 
-					 
-					 
-				  
-                      </tr>  
-                               ';  
-                          }  
-			?>
-			<tfoot>
-            <tr>
-                
-            
-                 <th colspan="2" style="padding-top:5px;padding-bottom:5px;padding-left:30px;">Total Pengeluaran</th>
-				  <th style="padding-top:5px;padding-bottom:5px;text-align: right;"><?php echo number_format($total_pengeluaran,0)  ?></th>
-				  
-				   
-				 
-				 
-            </tr>
-        </tfoot>
-			</table> 
-		</div>
-		<?php 
-		 
-		$grand_total=$total_pendapatan-$total_pengeluaran;
-		?>
-		<blockquote class="blockquote blockquote-reverse "  style="border-top: 1px dashed #eceeef;">
-              <p class="m-b-0" style="font-weight:bold; font-size:16px;">Total Laba Rugi : Rp<?php echo number_format($grand_total,0)  ?></p>
-			  
-        </blockquote>
-		 
-		<blockquote class="blockquote blockquote-reverse" style="border-top: 1px dashed #eceeef;">
-           <a href="labarugidetail?from=<?php echo $startdate."&to=".$enddate."&id_outlet=".$id_outlet; ?>" target="_blank"  class="btn btn-primary waves-light"><i class='fa fa-list'></i> Detail Data</a> 	   
-			   <a href="prtpdf-labarugi?from=<?php echo $startdate."&to=".$enddate."&id_outlet=".$id_outlet; ; ?>" target="_blank" class="btn waves-light" style="background-color:coral;border-color:red;color:white;"><i class='fa fa-file-pdf-o'></i> Print PDF</a> 
-				<a href="prtxls-labarugi?from=<?php echo $startdate."&to=".$enddate."&id_outlet=".$id_outlet; ; ?>" class="btn btn-success waves-light"><i class='fa fa-file-excel-o'></i> Export Excel</a> 			   
-        </blockquote>
-		
+	</form>
+</div>
+<div class="card-block">
+<?php if($lr["sesi_belum_posting"] > 0){ ?>
+	<div class="alert alert-warning">Ada <b><?php echo (int)$lr["sesi_belum_posting"]; ?> sesi</b> yang sudah ditutup dan punya penjualan tetapi belum diposting ke jurnal kas, sehingga pendapatannya belum masuk laporan ini. <a href="sesi-belum-posting">Lihat daftar</a></div>
+<?php } ?>
+<?php if($lr["pendapatan_manual"] > 0){ ?>
+	<div class="alert alert-info"><?php echo e(keu_rp($lr["pendapatan_manual"])); ?> pendapatan penjualan pada periode ini dicatat manual (bukan dari sesi kasir), jadi tidak punya HPP dan laba kotornya terlihat lebih besar.</div>
+<?php } ?>
+<?php if($lr["persen_tanpa_modal"] > 0){ ?>
+	<div class="alert alert-info">Sekitar <b><?php echo (int)$lr["persen_tanpa_modal"]; ?>%</b> nilai penjualan periode ini berasal dari produk yang belum diisi harga modal, jadi HPP dan laba kotor masih terlalu besar. Isi harga modal di menu Produk.</div>
+<?php } ?>
+<div class="dt-responsive table-responsive">
+<table class="table table-bordered nowrap">
+	<thead style="background-color:lightgrey;font-weight:bold;"><tr><td>Uraian</td><td style="width:160px;text-align:right">Nominal</td></tr></thead>
+	<tbody>
+	<tr><td colspan="2"><b>PENDAPATAN</b></td></tr>
+	<?php foreach($lr["pendapatan"] as $r){ ?>
+		<tr><td style="padding-left:30px"><?php echo e($r["nama"]); ?></td><td style="text-align:right"><?php echo e(keu_rp($r["total"])); ?></td></tr>
+	<?php } ?>
+	<tr><th>Total Pendapatan</th><th style="text-align:right"><?php echo e(keu_rp($lr["total_pendapatan"])); ?></th></tr>
+	<tr><td><b>HARGA POKOK PENJUALAN (HPP)</b><br/><small class="text-muted">harga modal barang yang terjual</small></td><td style="text-align:right">(<?php echo e(keu_rp($lr["hpp"])); ?>)</td></tr>
+	<tr style="background-color:#f4f6f8"><th>LABA KOTOR</th><th style="text-align:right"><?php echo e(keu_rp($lr["laba_kotor"])); ?></th></tr>
+	<tr><td colspan="2"><b>BIAYA OPERASIONAL</b></td></tr>
+	<?php foreach($lr["biaya"] as $r){ ?>
+		<tr><td style="padding-left:30px"><?php echo e($r["nama"]); ?></td><td style="text-align:right"><?php echo e(keu_rp($r["total"])); ?></td></tr>
+	<?php } ?>
+	<tr><th>Total Biaya Operasional</th><th style="text-align:right">(<?php echo e(keu_rp($lr["total_biaya"])); ?>)</th></tr>
+	</tbody>
+	<tfoot><tr style="background-color:#e9f7ef"><th style="font-size:16px">LABA BERSIH</th><th style="text-align:right;font-size:16px"><?php echo e(keu_rp($lr["laba_bersih"])); ?></th></tr></tfoot>
+</table>
+</div>
+<p class="text-muted" style="font-size:12px">Belanja barang dagangan, pembelian aset, modal, dan prive tidak dihitung sebagai biaya; lihat laporan <a href="aruskas">Arus Kas</a>.</p>
+<blockquote class="blockquote blockquote-reverse" style="border-top: 1px dashed #eceeef;">
+	<?php $qs = "from=".e($f["dari"])."&to=".e($f["sampai"])."&id_outlet=".(int)$f["id_outlet"]; ?>
+	<a href="labarugidetail?<?php echo $qs; ?>" target="_blank" class="btn btn-primary waves-light"><i class='fa fa-list'></i> Detail Data</a>
+	<a href="prtpdf-labarugi?<?php echo $qs; ?>&jenis=lr" target="_blank" class="btn waves-light" style="background-color:coral;border-color:red;color:white;"><i class='fa fa-file-pdf-o'></i> Print PDF</a>
+	<a href="prtxls-labarugi?<?php echo $qs; ?>&jenis=lr" class="btn btn-success waves-light"><i class='fa fa-file-excel-o'></i> Export Excel</a>
+</blockquote>
+</div>
+
 														</div>
 														  
 													</div>
@@ -448,35 +261,6 @@ $akses=$_SESSION["akses"];
 <script src="../files/bower_components/datatables.net-bs4/js/dataTables.bootstrap4.min.js"></script>
 <script src="../files/bower_components/datatables.net-responsive/js/dataTables.responsive.min.js"></script>
 <script src="../files/bower_components/datatables.net-responsive-bs4/js/responsive.bootstrap4.min.js"></script>
-	<script>  
-$(document).ready(function() {
-    $('#basic-btn').DataTable( {
-        "order": [[ 6, "desc" ]],
-		 "pageLength": 25, 
-		initComplete: function () {
-            this.api().columns([2,3]).every( function () {
-                var column = this;
-                var select = $('<select class="form-control"><option value=""></option></select>')
-                    .appendTo( $(column.footer()).empty() )
-                    .on( 'change', function () {
-                        var val = $.fn.dataTable.util.escapeRegex(
-                            $(this).val()
-                        );
- 
-                        column
-                            .search( val ? '^'+val+'$' : '', true, false )
-                            .draw();
-                    } );
- 
-                column.data().unique().sort().each( function ( d, j ) {
-                    select.append( '<option value="'+d+'">'+d.substr(0,30)+'</option>' )
-                } );
-            } );
-        }
-    } );
-} );
-
- </script> 
 </body>
 
 </html>

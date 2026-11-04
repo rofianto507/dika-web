@@ -111,6 +111,8 @@ RewriteRule ^mitra-delete-([0-9]+)$ delete_mitra.php?nmr=$1
 RewriteRule ^mitra-show-([0-9]+)$ show_mitra.php?nmr=$1
 RewriteRule ^grafik-penjualan$ grafik_penjualan.php [NC,L]
 RewriteRule ^labarugi$ labarugi.php [NC,L]
+RewriteRule ^aruskas$ aruskas.php [NC,L]
+RewriteRule ^sesi-belum-posting$ sesi_belum_posting.php [NC,L]
 RewriteRule ^labarugidetail$ labarugidetail.php [NC,L]
 RewriteRule ^prtpdf-labarugi$ prtpdf_labarugi.php [NC,L]
 RewriteRule ^prtpdf-labarugi-detail$ prtpdf_labarugi_detail.php [NC,L]

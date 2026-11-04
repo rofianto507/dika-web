@@ -1,6 +1,19 @@
 <?php
 // Sesi (buka/tutup kasir). Satu kasir hanya boleh punya satu sesi terbuka.
 
+// Nominal kas (opsional) dari body/query; null bila tidak dikirim, galat 422 bila bukan angka >= 0
+function kas_dari_input($nama, $label){
+	$nilai = ambil($nama);
+	if($nilai === null || $nilai === ""){
+		return null;
+	}
+	$angka = angka($nilai, $label);
+	if($angka < 0 || $angka > 1000000000000){
+		throw new ApiError($label." tidak valid", 422);
+	}
+	return $angka;
+}
+
 function sesi_terbuka($pdo, $k){
 	$stmt = $pdo->prepare("SELECT tb_sesi.id, tb_sesi.kode, tb_sesi.id_shift, tb_sesi.datestart, tb_shift.nama AS nama_shift,
 		TIMESTAMPDIFF(MINUTE, tb_sesi.datestart, NOW()) AS berjalan_menit
@@ -27,6 +40,7 @@ function ringkasan_sesi($pdo, $id_sesi){
 	$hasil['per_metode'] = array_map(function($r){
 		return ['metode_bayar' => $r["metode_bayar"], 'jumlah' => (int)$r["jumlah"], 'total' => (float)$r["total"]];
 	}, $stmt->fetchAll());
+	$hasil['kas'] = keu_kas_laci($pdo, $id_sesi);
 	return $hasil;
 }
 
@@ -85,7 +99,8 @@ function sesi_buka($pdo){
 	}else{
 		$id_shift = null;
 	}
-	$pdo->prepare("INSERT INTO tb_sesi SET id_mitra=?, username=?, datestart=NOW(), id_shift=?, kode=''")->execute([$k["id_mitra"], $k["username"], $id_shift]);
+	$kas_awal = kas_dari_input("kas_awal", "Kas awal");
+	$pdo->prepare("INSERT INTO tb_sesi SET id_mitra=?, username=?, datestart=NOW(), id_shift=?, kas_awal=?, kode=''")->execute([$k["id_mitra"], $k["username"], $id_shift, $kas_awal ?? 0]);
 	$id = (int)$pdo->lastInsertId();
 	$pdo->prepare("UPDATE tb_sesi SET kode=? WHERE id=?")->execute(["SESI/".$k["id_mitra"]."/".str_pad($id, 6, "0", STR_PAD_LEFT), $id]);
 	$sesi = lengkapi_batas_sesi(sesi_terbuka($pdo, $k));
@@ -99,7 +114,10 @@ function sesi_tutup($pdo){
 	if(!$sesi){
 		throw new ApiError("Tidak ada sesi yang terbuka", 409);
 	}
+	$kas_akhir = kas_dari_input("kas_akhir", "Kas akhir");
 	$pdo->prepare("UPDATE tb_sesi SET dateend=NOW(), status=1, catatan=? WHERE id=?")->execute([ambil("catatan"), $sesi["id"]]);
+	keu_simpan_kas_akhir($pdo, $sesi["id"], $kas_akhir);
+	keu_posting_otomatis($pdo, $sesi["id"]);
 	unset($sesi["berjalan_menit"]);
 	$sesi["ringkasan"] = ringkasan_sesi($pdo, $sesi["id"]);
 	kirim($sesi, "Sesi ditutup");
