@@ -1,5 +1,5 @@
 <?php
-// Sesi (buka/tutup kasir). Satu kasir hanya boleh punya satu sesi terbuka.
+// Sesi (buka/tutup kasir). Satu kasir hanya boleh punya satu sesi terbuka; membuka sesi saat sudah ada yang terbuka melanjutkan sesi itu.
 
 // Nominal kas (opsional) dari body/query; null bila tidak dikirim, galat 422 bila bukan angka >= 0
 function kas_dari_input($nama, $label){
@@ -86,8 +86,13 @@ function sesi_terakhir($pdo){
 function sesi_buka($pdo){
 	$k = kasir_login($pdo);
 	sesi_bersihkan_kasir($pdo, $k);
-	if(sesi_terbuka($pdo, $k)){
-		throw new ApiError("Masih ada sesi yang terbuka. Tutup sesi tersebut terlebih dahulu.", 409);
+	// Idempoten: bila kasir ini sudah punya sesi terbuka (permintaan buka terulang karena respons pertama tidak sampai,
+	// atau dibuka dari perangkat lain), lanjutkan sesi itu, jangan ditolak.
+	$ada = sesi_terbuka($pdo, $k);
+	if($ada){
+		$sesi = lengkapi_batas_sesi($ada);
+		$sesi["ringkasan"] = ringkasan_sesi($pdo, $ada["id"]);
+		kirim($sesi, "Sesi sudah terbuka, dilanjutkan", 200);
 	}
 	$id_shift = ambil("id_shift");
 	if($id_shift !== null && $id_shift !== ""){
