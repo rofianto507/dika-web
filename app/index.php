@@ -81,7 +81,7 @@ $akses=$_SESSION["akses"];
 	                                    <div class="page-header-breadcrumb">
 	                                        <ul class=" breadcrumb breadcrumb-title breadcrumb-padding">
 	                                            <li class="breadcrumb-item">
-	                                                <a href="index.html"><i class="feather icon-home"></i></a>
+	                                                <a href="index"><i class="feather icon-home"></i></a>
 	                                            </li>
 	                                            <li class="breadcrumb-item">
 	                                                <a href="#!">Dashboard</a>

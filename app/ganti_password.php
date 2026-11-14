@@ -86,7 +86,7 @@ $akses=$_SESSION["akses"];
 	                                    <div class="page-header-breadcrumb">
 	                                        <ul class=" breadcrumb breadcrumb-title breadcrumb-padding">
 	                                            <li class="breadcrumb-item">
-	                                                <a href="password"><i class="feather icon-home"></i> Password</a>
+	                                                <a href="ganti-password"><i class="feather icon-home"></i> Password</a>
 	                                            </li>
 	                                            <li class="breadcrumb-item">
 	                                                <a href="#!">Ganti Password <?php echo $row["username"];?></h3></a>

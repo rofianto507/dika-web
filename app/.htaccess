@@ -71,6 +71,7 @@ RewriteRule ^pelanggan-edit-([0-9]+)$ edit_pelanggan.php?nmr=$1
 RewriteRule ^pelanggan-delete-([0-9]+)$ delete_pelanggan.php?nmr=$1
 
 RewriteRule ^penjualan-edit-([0-9]+)$ edit_penjualan.php?nmr=$1
+RewriteRule ^penjualan-delete-([0-9]+)$ delete_penjualan.php?nmr=$1
 
 RewriteRule ^ganti-password$ ganti_password.php [NC,L]
 RewriteRule ^laporan-penjualan$ laporan_penjualan.php [NC,L]
