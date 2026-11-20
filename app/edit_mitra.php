@@ -201,34 +201,28 @@ FROM
 														<div class="card-block">
 														 <div class="modal fade" id="modal-ganti-password" tabindex="-1" role="dialog">
 														 <?php 
-														if(isset($_POST["gantipassword"]) && csrf_valid()){
-															$password=$_POST["password"]; 
-															$password2=$_POST["password2"]; 
-															if(strlen($password)>=8){
-																if($password==$password2){
-																	$qry = "update tb_user set password=? where id=?";
-																	$stmt = $pdo->prepare($qry);
-																	if($stmt->execute([hash_password($password),$id_user])){
-																		 echo "<script>
-																			 alert('Ubah Password Berhasil');
-																		 </script>";
-																	}else{
-																		echo "<script>
-																			 alert('Ubah Password Gagal!');
-																		 </script>";
-																	}
-																}else{
-																	echo "<script>
-																			 alert('Gagal!. Ketik Ulang Password Tidak Identik');
-																		 </script>";
-																}
+														if(isset($_POST["gantipassword"])){
+														$password=(string)($_POST["password"] ?? "");
+														$password2=(string)($_POST["password2"] ?? "");
+														if(!csrf_valid()){
+															$pesan_pw="Sesi formulir kedaluwarsa. Muat ulang halaman lalu coba lagi.";
+														}else if(strlen($password)<8){
+															$pesan_pw="Gagal! Password minimal 8 karakter";
+														}else if($password!==$password2){
+															$pesan_pw="Gagal! Ketik Ulang Password Tidak Identik";
+														}else{
+															$stmt = $pdo->prepare("update tb_user set password=? where id=?");
+															if($stmt->execute([hash_password($password),$id_user])){
+																// sesi aplikasi kasir lama tidak berlaku lagi setelah password diganti
+																$pdo->prepare("UPDATE tb_api_token SET revoked=1 WHERE id_user=?")->execute([$id_user]);
+																$pesan_pw="Ubah Password Berhasil";
 															}else{
-																echo "<script>
-																			 alert('Gagal!. Password Harus Lebih dari 8 Karakter');
-																		 </script>";
+																$pesan_pw="Ubah Password Gagal!";
 															}
 														}
-														 ?>
+														echo "<script>alert(".json_encode($pesan_pw).");</script>";
+													}
+													 ?>
 														 <form action="" method="post"  enctype="multipart/form-data" >
 															<?php echo csrf_field(); ?>
 															
